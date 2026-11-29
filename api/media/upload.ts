@@ -1,5 +1,11 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
-import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth.js';
+import {
+  getAuthenticatedSession,
+  readJsonBody,
+  sendJson,
+  validateOrigin,
+} from '../_lib/auth.js';
 
 const PHOTO_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif']);
 const VIDEO_EXTS = new Set(['.mp4', '.mov', '.mkv', '.webm', '.m4v', '.avi']);
@@ -32,25 +38,31 @@ function getExt(pathname: string): string {
   return idx >= 0 ? pathname.slice(idx).toLowerCase() : '';
 }
 
-export async function POST(request: Request): Promise<Response> {
-  if (!validateOrigin(request)) {
-    return jsonResponse({ error: 'Invalid request origin.' }, 403);
-  }
-
-  let body: HandleUploadBody;
-  try {
-    body = (await request.json()) as HandleUploadBody;
-  } catch {
-    return jsonResponse({ error: 'Invalid upload request payload.' }, 400);
+export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    sendJson(res, 405, { error: 'Method not allowed.' }, { Allow: 'POST' });
+    return;
   }
 
   try {
+    if (!validateOrigin(req)) {
+      sendJson(res, 403, { error: 'Invalid request origin.' });
+      return;
+    }
+
+    let body: HandleUploadBody;
+    try {
+      body = await readJsonBody<HandleUploadBody>(req);
+    } catch {
+      sendJson(res, 400, { error: 'Invalid upload request payload.' });
+      return;
+    }
+
     const json = await handleUpload({
       body,
-      request,
+      request: req,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
-        // Verify owner authentication before issuing any upload token
-        const session = getAuthenticatedSession(request);
+        const session = getAuthenticatedSession(req);
         if (!session) {
           throw new Error('Unauthorized: owner login required.');
         }
@@ -103,10 +115,11 @@ export async function POST(request: Request): Promise<Response> {
       },
     });
 
-    return jsonResponse(json, 200);
+    sendJson(res, 200, json);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Upload failed.';
     const status = message.startsWith('Unauthorized') ? 401 : 400;
-    return jsonResponse({ error: message }, status);
+    console.error('[api/media/upload] Error:', message);
+    sendJson(res, status, { error: message });
   }
 }

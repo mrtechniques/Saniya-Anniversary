@@ -1,17 +1,33 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   buildClearSessionCookieHeader,
-  jsonResponse,
+  sendJson,
   validateOrigin,
 } from '../_lib/auth.js';
 
-export async function POST(request: Request): Promise<Response> {
-  if (!validateOrigin(request)) {
-    return jsonResponse({ error: 'Invalid request origin.' }, 403);
+export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    sendJson(res, 405, { error: 'Method not allowed.' }, { Allow: 'POST' });
+    return;
   }
 
-  return jsonResponse(
-    { ok: true },
-    200,
-    { 'Set-Cookie': buildClearSessionCookieHeader(request) },
-  );
+  try {
+    if (!validateOrigin(req)) {
+      sendJson(res, 403, { error: 'Invalid request origin.' });
+      return;
+    }
+
+    sendJson(
+      res,
+      200,
+      { ok: true },
+      { 'Set-Cookie': buildClearSessionCookieHeader(req) },
+    );
+  } catch (err) {
+    console.error(
+      '[api/admin/logout] Unexpected error:',
+      err instanceof Error ? err.message : 'Unknown error',
+    );
+    sendJson(res, 500, { error: 'Unexpected server error during sign out.' });
+  }
 }

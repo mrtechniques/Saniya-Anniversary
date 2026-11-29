@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export const SESSION_COOKIE_NAME = 'anniversary_admin_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
@@ -82,6 +83,15 @@ export function verifySessionToken(token: string | undefined | null): SessionPay
   }
 }
 
+export function getHeaderValue(
+  req: IncomingMessage,
+  name: string,
+): string | null {
+  const val = req.headers[name.toLowerCase()];
+  if (Array.isArray(val)) return val[0] ?? null;
+  return typeof val === 'string' ? val : null;
+}
+
 export function parseCookies(cookieHeader: string | null): Record<string, string> {
   const result: Record<string, string> = {};
   if (!cookieHeader) return result;
@@ -91,29 +101,29 @@ export function parseCookies(cookieHeader: string | null): Record<string, string
     const key = part.slice(0, eqIndex).trim();
     const val = part.slice(eqIndex + 1).trim();
     if (key) {
-      result[key] = decodeURIComponent(val);
+      try {
+        result[key] = decodeURIComponent(val);
+      } catch {
+        result[key] = val;
+      }
     }
   }
   return result;
 }
 
-export function getAuthenticatedSession(request: Request): SessionPayload | null {
-  const cookies = parseCookies(request.headers.get('cookie'));
+export function getAuthenticatedSession(req: IncomingMessage): SessionPayload | null {
+  const cookies = parseCookies(getHeaderValue(req, 'cookie'));
   return verifySessionToken(cookies[SESSION_COOKIE_NAME]);
 }
 
-export function isSecureRequest(request: Request): boolean {
-  const proto = request.headers.get('x-forwarded-proto');
+export function isSecureRequest(req: IncomingMessage): boolean {
+  const proto = getHeaderValue(req, 'x-forwarded-proto');
   if (proto === 'https') return true;
-  if (process.env.NODE_ENV === 'production') return true;
-  try {
-    return new URL(request.url).protocol === 'https:';
-  } catch {
-    return false;
-  }
+  if (process.env.VERCEL === '1' || process.env.NODE_ENV === 'production') return true;
+  return false;
 }
 
-export function buildSessionCookieHeader(token: string, request: Request): string {
+export function buildSessionCookieHeader(token: string, req: IncomingMessage): string {
   const parts = [
     `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
     'HttpOnly',
@@ -121,13 +131,13 @@ export function buildSessionCookieHeader(token: string, request: Request): strin
     'SameSite=Lax',
     `Max-Age=${SESSION_TTL_SECONDS}`,
   ];
-  if (isSecureRequest(request)) {
+  if (isSecureRequest(req)) {
     parts.push('Secure');
   }
   return parts.join('; ');
 }
 
-export function buildClearSessionCookieHeader(request: Request): string {
+export function buildClearSessionCookieHeader(req: IncomingMessage): string {
   const parts = [
     `${SESSION_COOKIE_NAME}=`,
     'HttpOnly',
@@ -135,16 +145,16 @@ export function buildClearSessionCookieHeader(request: Request): string {
     'SameSite=Lax',
     'Max-Age=0',
   ];
-  if (isSecureRequest(request)) {
+  if (isSecureRequest(req)) {
     parts.push('Secure');
   }
   return parts.join('; ');
 }
 
-export function validateOrigin(request: Request): boolean {
-  const origin = request.headers.get('origin');
-  const referer = request.headers.get('referer');
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+export function validateOrigin(req: IncomingMessage): boolean {
+  const origin = getHeaderValue(req, 'origin');
+  const referer = getHeaderValue(req, 'referer');
+  const host = getHeaderValue(req, 'x-forwarded-host') ?? getHeaderValue(req, 'host');
 
   if (!host) return false;
 
@@ -156,7 +166,6 @@ export function validateOrigin(request: Request): boolean {
 
   const candidate = origin ?? referer;
   if (!candidate) {
-    // Allow same-origin non-browser requests only if explicitly no origin/referer? For state-changing browser APIs, require matching origin or referer.
     return false;
   }
 
@@ -168,17 +177,39 @@ export function validateOrigin(request: Request): boolean {
   }
 }
 
-export function jsonResponse(
+export async function readJsonBody<T = Record<string, unknown>>(req: IncomingMessage): Promise<T> {
+  const preParsed = (req as IncomingMessage & { body?: unknown }).body;
+  if (preParsed !== undefined && preParsed !== null) {
+    if (typeof preParsed === 'string') {
+      return JSON.parse(preParsed) as T;
+    }
+    if (typeof preParsed === 'object') {
+      return preParsed as T;
+    }
+  }
+
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer));
+  }
+  const raw = Buffer.concat(chunks).toString('utf8').trim();
+  if (!raw) {
+    return {} as T;
+  }
+  return JSON.parse(raw) as T;
+}
+
+export function sendJson(
+  res: ServerResponse,
+  status: number,
   body: unknown,
-  status = 200,
-  headers: Record<string, string> = {},
-): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      ...headers,
-    },
-  });
+  headers: Record<string, string | string[]> = {},
+): void {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  for (const [k, v] of Object.entries(headers)) {
+    res.setHeader(k, v);
+  }
+  res.end(JSON.stringify(body));
 }

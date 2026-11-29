@@ -1,4 +1,10 @@
-import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth.js';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import {
+  getAuthenticatedSession,
+  readJsonBody,
+  sendJson,
+  validateOrigin,
+} from '../_lib/auth.js';
 import {
   CONFIG_FILE_PATH,
   fetchPublishedConfigFromGitHub,
@@ -6,47 +12,56 @@ import {
 } from '../_lib/github.js';
 import { validateServerPublishConfig } from '../_lib/validation.js';
 
-export async function POST(request: Request): Promise<Response> {
-  if (!validateOrigin(request)) {
-    return jsonResponse({ error: 'Invalid request origin.' }, 403);
+export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    sendJson(res, 405, { error: 'Method not allowed.' }, { Allow: 'POST' });
+    return;
   }
 
-  const session = getAuthenticatedSession(request);
-  if (!session) {
-    return jsonResponse({ error: 'Unauthorized: owner login required.' }, 401);
-  }
+  try {
+    if (!validateOrigin(req)) {
+      sendJson(res, 403, { error: 'Invalid request origin.' });
+      return;
+    }
 
-  const ghEnv = getGitHubConfigEnv();
-  if (!ghEnv) {
-    return jsonResponse(
-      {
+    const session = getAuthenticatedSession(req);
+    if (!session) {
+      sendJson(res, 401, { error: 'Unauthorized: owner login required.' });
+      return;
+    }
+
+    const ghEnv = getGitHubConfigEnv();
+    if (!ghEnv) {
+      console.error('[api/admin/publish] Missing GITHUB_TOKEN, GITHUB_OWNER, or GITHUB_REPO.');
+      sendJson(res, 500, {
         error:
           'Server GitHub publishing is not configured (GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO).',
-      },
-      500,
-    );
-  }
-
-  let incomingConfig: Record<string, unknown>;
-  try {
-    const body = (await request.json()) as { config?: unknown };
-    if (!body.config || typeof body.config !== 'object') {
-      return jsonResponse({ error: 'Missing "config" object in request body.' }, 400);
+      });
+      return;
     }
-    incomingConfig = body.config as Record<string, unknown>;
-  } catch {
-    return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
-  }
 
-  const validation = validateServerPublishConfig(incomingConfig);
-  if (!validation.valid) {
-    return jsonResponse(
-      { error: validation.errors[0] ?? 'Validation failed.', errors: validation.errors },
-      400,
-    );
-  }
+    let incomingConfig: Record<string, unknown>;
+    try {
+      const body = await readJsonBody<{ config?: unknown }>(req);
+      if (!body.config || typeof body.config !== 'object') {
+        sendJson(res, 400, { error: 'Missing "config" object in request body.' });
+        return;
+      }
+      incomingConfig = body.config as Record<string, unknown>;
+    } catch {
+      sendJson(res, 400, { error: 'Invalid JSON request body.' });
+      return;
+    }
 
-  try {
+    const validation = validateServerPublishConfig(incomingConfig);
+    if (!validation.valid) {
+      sendJson(res, 400, {
+        error: validation.errors[0] ?? 'Validation failed.',
+        errors: validation.errors,
+      });
+      return;
+    }
+
     const existing = await fetchPublishedConfigFromGitHub(ghEnv);
     const prevRevision =
       existing && typeof existing.content.revision === 'number'
@@ -92,20 +107,17 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     if (putRes.status === 409) {
-      return jsonResponse(
-        {
-          error:
-            'Publishing conflict: the configuration was updated concurrently on GitHub. Please refresh and try publishing again.',
-        },
-        409,
-      );
+      sendJson(res, 409, {
+        error:
+          'Publishing conflict: the configuration was updated concurrently on GitHub. Please refresh and try publishing again.',
+      });
+      return;
     }
 
     if (!putRes.ok) {
-      return jsonResponse(
-        { error: `GitHub commit failed with status ${putRes.status}.` },
-        502,
-      );
+      console.error(`[api/admin/publish] GitHub commit failed with status ${putRes.status}.`);
+      sendJson(res, 502, { error: `GitHub commit failed with status ${putRes.status}.` });
+      return;
     }
 
     const putJson = (await putRes.json()) as {
@@ -117,19 +129,19 @@ export async function POST(request: Request): Promise<Response> {
       process.env.VERCEL_TOKEN?.trim() && process.env.VERCEL_PROJECT_ID?.trim(),
     );
 
-    return jsonResponse(
-      {
-        ok: true,
-        commitSha,
-        revision: nextRevision,
-        updatedAt,
-        branch: ghEnv.branch,
-        deploymentCheckAvailable,
-      },
-      200,
-    );
+    sendJson(res, 200, {
+      ok: true,
+      commitSha,
+      revision: nextRevision,
+      updatedAt,
+      branch: ghEnv.branch,
+      deploymentCheckAvailable,
+    });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unexpected publishing error.';
-    return jsonResponse({ error: message }, 500);
+    console.error(
+      '[api/admin/publish] Unexpected error:',
+      err instanceof Error ? err.message : 'Unknown error',
+    );
+    sendJson(res, 500, { error: 'Unexpected publishing error.' });
   }
 }

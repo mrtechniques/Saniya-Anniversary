@@ -28,7 +28,11 @@ export function OwnerLogin({ onLoginSuccess, onNavigatePublic }: OwnerLoginProps
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error ?? 'Authentication failed. Please check your password.');
+        const fallback =
+          res.status >= 500
+            ? 'Server error during sign in. Please check Vercel Function logs and environment variables.'
+            : 'Authentication failed. Please check your password.';
+        setError(data.error ?? fallback);
         return;
       }
       setPassword('');
