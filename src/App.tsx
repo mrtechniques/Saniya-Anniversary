@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { ConfigProvider, useWebsiteConfig } from './context/ConfigContext';
 import { PublicWebsite } from './components/PublicWebsite';
 import { EditDashboard } from './components/editor/EditDashboard';
@@ -39,6 +40,7 @@ export default function App() {
   return (
     <ConfigProvider>
       <AppRoutes />
+      <Analytics />
     </ConfigProvider>
   );
 }
