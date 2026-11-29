@@ -410,8 +410,8 @@ export const DEFAULT_WEBSITE_CONFIG: WebsiteConfig = {
     weddingDate: '2025-11-23',
     autoCalculateAnniversary: false,
     anniversaryNumber: 1,
-    websiteTitle: 'A Year of Us',
-    pageTitle: 'A Year of Us — {groom} & {bride}',
+    websiteTitle: 'Happy Anniversary',
+    pageTitle: 'Happy Anniversary',
   },
   loading: {
     headline: LOADING_CONTENT.headline,
@@ -670,20 +670,20 @@ export function validateImportedConfig(raw: unknown): ImportValidationResult {
     },
     stories: Array.isArray(data.stories)
       ? data.stories.map((s, idx) => ({
-          id: typeof s?.id === 'string' ? s.id : `chapter-${idx + 1}`,
-          sequence: typeof s?.sequence === 'string' ? s.sequence : String(idx + 1).padStart(2, '0'),
-          photoId: typeof s?.photoId === 'number' ? s.photoId : idx + 1,
-          heading: typeof s?.heading === 'string' ? s.heading : '',
-          body: typeof s?.body === 'string' ? s.body : '',
-          dateLabel: typeof s?.dateLabel === 'string' ? s.dateLabel : undefined,
-          image: typeof s?.image === 'string' ? s.image : '',
-          plateLabel:
-            typeof s?.plateLabel === 'string'
-              ? s.plateLabel
-              : `Plate ${String(idx + 1).padStart(2, '0')}`,
-          position: normalizeImagePosition(s?.position),
-          visible: typeof s?.visible === 'boolean' ? s.visible : true,
-        }))
+        id: typeof s?.id === 'string' ? s.id : `chapter-${idx + 1}`,
+        sequence: typeof s?.sequence === 'string' ? s.sequence : String(idx + 1).padStart(2, '0'),
+        photoId: typeof s?.photoId === 'number' ? s.photoId : idx + 1,
+        heading: typeof s?.heading === 'string' ? s.heading : '',
+        body: typeof s?.body === 'string' ? s.body : '',
+        dateLabel: typeof s?.dateLabel === 'string' ? s.dateLabel : undefined,
+        image: typeof s?.image === 'string' ? s.image : '',
+        plateLabel:
+          typeof s?.plateLabel === 'string'
+            ? s.plateLabel
+            : `Plate ${String(idx + 1).padStart(2, '0')}`,
+        position: normalizeImagePosition(s?.position),
+        visible: typeof s?.visible === 'boolean' ? s.visible : true,
+      }))
       : def.stories,
     galleryHeader: {
       ...def.galleryHeader,
@@ -691,18 +691,18 @@ export function validateImportedConfig(raw: unknown): ImportValidationResult {
     },
     photos: Array.isArray(data.photos)
       ? data.photos.map((p, idx) => ({
-          id: typeof p?.id === 'number' ? p.id : idx + 1,
-          src: typeof p?.src === 'string' ? p.src : '',
-          plateLabel:
-            typeof p?.plateLabel === 'string'
-              ? p.plateLabel
-              : `Plate ${String(idx + 1).padStart(2, '0')}`,
-          caption: typeof p?.caption === 'string' ? p.caption : '',
-          subcaption: typeof p?.subcaption === 'string' ? p.subcaption : undefined,
-          position: normalizeImagePosition(p?.position),
-          objectPosition: `${normalizeImagePosition(p?.position).x}% ${normalizeImagePosition(p?.position).y}%`,
-          visible: typeof p?.visible === 'boolean' ? p.visible : true,
-        }))
+        id: typeof p?.id === 'number' ? p.id : idx + 1,
+        src: typeof p?.src === 'string' ? p.src : '',
+        plateLabel:
+          typeof p?.plateLabel === 'string'
+            ? p.plateLabel
+            : `Plate ${String(idx + 1).padStart(2, '0')}`,
+        caption: typeof p?.caption === 'string' ? p.caption : '',
+        subcaption: typeof p?.subcaption === 'string' ? p.subcaption : undefined,
+        position: normalizeImagePosition(p?.position),
+        objectPosition: `${normalizeImagePosition(p?.position).x}% ${normalizeImagePosition(p?.position).y}%`,
+        visible: typeof p?.visible === 'boolean' ? p.visible : true,
+      }))
       : def.photos,
     videoHeader: {
       ...def.videoHeader,
@@ -710,16 +710,16 @@ export function validateImportedConfig(raw: unknown): ImportValidationResult {
     },
     videos: Array.isArray(data.videos)
       ? data.videos.map((v, idx) => ({
-          id: typeof v?.id === 'number' ? v.id : idx + 1,
-          src: typeof v?.src === 'string' ? v.src : '',
-          reelLabel:
-            typeof v?.reelLabel === 'string'
-              ? v.reelLabel
-              : `Reel ${String(idx + 1).padStart(2, '0')}`,
-          title: typeof v?.title === 'string' ? v.title : '',
-          caption: typeof v?.caption === 'string' ? v.caption : '',
-          visible: typeof v?.visible === 'boolean' ? v.visible : true,
-        }))
+        id: typeof v?.id === 'number' ? v.id : idx + 1,
+        src: typeof v?.src === 'string' ? v.src : '',
+        reelLabel:
+          typeof v?.reelLabel === 'string'
+            ? v.reelLabel
+            : `Reel ${String(idx + 1).padStart(2, '0')}`,
+        title: typeof v?.title === 'string' ? v.title : '',
+        caption: typeof v?.caption === 'string' ? v.caption : '',
+        visible: typeof v?.visible === 'boolean' ? v.visible : true,
+      }))
       : def.videos,
     loveNotesHeader: {
       ...def.loveNotesHeader,
@@ -727,10 +727,10 @@ export function validateImportedConfig(raw: unknown): ImportValidationResult {
     },
     loveNotes: Array.isArray(data.loveNotes)
       ? data.loveNotes.map((n, idx) => ({
-          id: typeof n?.id === 'string' ? n.id : `note-${idx + 1}`,
-          title: typeof n?.title === 'string' ? n.title : '',
-          description: typeof n?.description === 'string' ? n.description : '',
-        }))
+        id: typeof n?.id === 'string' ? n.id : `note-${idx + 1}`,
+        title: typeof n?.title === 'string' ? n.title : '',
+        description: typeof n?.description === 'string' ? n.description : '',
+      }))
       : def.loveNotes,
     letter: {
       ...def.letter,
