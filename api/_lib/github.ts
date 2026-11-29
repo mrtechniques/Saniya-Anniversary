@@ -5,11 +5,29 @@ export interface GitHubConfigEnv {
   branch: string;
 }
 
+function stripQuotesAndWhitespace(val: string | undefined): string {
+  if (!val) return '';
+  return val.trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
 export function getGitHubConfigEnv(): GitHubConfigEnv | null {
-  const token = process.env.GITHUB_TOKEN?.trim();
-  const owner = process.env.GITHUB_OWNER?.trim();
-  const repo = process.env.GITHUB_REPO?.trim();
-  const branch = process.env.GITHUB_BRANCH?.trim() || 'main';
+  const token = stripQuotesAndWhitespace(process.env.GITHUB_TOKEN);
+  let owner = stripQuotesAndWhitespace(process.env.GITHUB_OWNER).replace(/^@/, '');
+  let repo = stripQuotesAndWhitespace(process.env.GITHUB_REPO);
+  let branch = stripQuotesAndWhitespace(process.env.GITHUB_BRANCH) || 'main';
+
+  // Normalize if GITHUB_REPO was entered as a full URL or "owner/repo"
+  repo = repo.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+  if (repo.includes('/')) {
+    const parts = repo.split('/').filter(Boolean);
+    if (parts.length >= 2) {
+      if (!owner) owner = parts[0];
+      repo = parts[parts.length - 1];
+    }
+  }
+
+  // Normalize if GITHUB_BRANCH was entered as "refs/heads/main"
+  branch = branch.replace(/^refs\/heads\//i, '');
 
   if (!token || !owner || !repo) {
     return null;
@@ -18,6 +36,12 @@ export function getGitHubConfigEnv(): GitHubConfigEnv | null {
 }
 
 export const CONFIG_FILE_PATH = 'public/data/anniversary.json';
+
+export const GITHUB_HEADERS_BASE = {
+  Accept: 'application/vnd.github+json',
+  'X-GitHub-Api-Version': '2022-11-28',
+  'User-Agent': 'Saniya-Anniversary-Publisher',
+} as const;
 
 export interface GitHubFileSnapshot {
   sha: string;
@@ -30,18 +54,27 @@ export async function fetchPublishedConfigFromGitHub(
   const url = `https://api.github.com/repos/${encodeURIComponent(env.owner)}/${encodeURIComponent(env.repo)}/contents/${CONFIG_FILE_PATH}?ref=${encodeURIComponent(env.branch)}`;
   const res = await fetch(url, {
     headers: {
+      ...GITHUB_HEADERS_BASE,
       Authorization: `Bearer ${env.token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
     },
     cache: 'no-store',
   });
 
   if (res.status === 404) {
+    const bodyText = await res.text().catch(() => '');
+    console.warn(
+      `[github] GET ${env.owner}/${env.repo}/${CONFIG_FILE_PATH}?ref=${env.branch} returned 404:`,
+      bodyText.slice(0, 300),
+    );
     return null;
   }
 
   if (!res.ok) {
+    const bodyText = await res.text().catch(() => '');
+    console.error(
+      `[github] GET ${env.owner}/${env.repo}/${CONFIG_FILE_PATH}?ref=${env.branch} failed (${res.status}):`,
+      bodyText.slice(0, 300),
+    );
     throw new Error(`GitHub read failed with status ${res.status}.`);
   }
 

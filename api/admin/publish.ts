@@ -9,6 +9,7 @@ import {
   CONFIG_FILE_PATH,
   fetchPublishedConfigFromGitHub,
   getGitHubConfigEnv,
+  GITHUB_HEADERS_BASE,
 } from '../_lib/github.js';
 import { validateServerPublishConfig } from '../_lib/validation.js';
 
@@ -98,10 +99,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const putRes = await fetch(putUrl, {
       method: 'PUT',
       headers: {
+        ...GITHUB_HEADERS_BASE,
         Authorization: `Bearer ${ghEnv.token}`,
-        Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json',
-        'X-GitHub-Api-Version': '2022-11-28',
       },
       body: JSON.stringify(putBody),
     });
@@ -115,8 +115,20 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
 
     if (!putRes.ok) {
-      console.error(`[api/admin/publish] GitHub commit failed with status ${putRes.status}.`);
-      sendJson(res, 502, { error: `GitHub commit failed with status ${putRes.status}.` });
+      const rawErrText = await putRes.text().catch(() => '');
+      let ghMessage = '';
+      try {
+        const parsedErr = JSON.parse(rawErrText) as { message?: string };
+        ghMessage = parsedErr.message ?? '';
+      } catch {
+        ghMessage = rawErrText.slice(0, 200);
+      }
+      console.error(
+        `[api/admin/publish] GitHub PUT ${ghEnv.owner}/${ghEnv.repo}/${CONFIG_FILE_PATH} (branch=${ghEnv.branch}, hasSha=${Boolean(existing?.sha)}) failed with status ${putRes.status}: ${ghMessage}`,
+      );
+      sendJson(res, 502, {
+        error: `GitHub commit failed (HTTP ${putRes.status}) on ${ghEnv.owner}/${ghEnv.repo} [${ghEnv.branch}]${ghMessage ? `: ${ghMessage}` : '.'}`,
+      });
       return;
     }
 
