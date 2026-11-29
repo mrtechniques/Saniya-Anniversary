@@ -1,10 +1,10 @@
 import { del } from '@vercel/blob';
-import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth';
+import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth.js';
 import {
   collectReferencedMediaUrls,
   fetchPublishedConfigFromGitHub,
   getGitHubConfigEnv,
-} from '../_lib/github';
+} from '../_lib/github.js';
 
 export async function POST(request: Request): Promise<Response> {
   if (!validateOrigin(request)) {

@@ -1,4 +1,4 @@
-import { getAuthenticatedSession, jsonResponse } from '../_lib/auth';
+import { getAuthenticatedSession, jsonResponse } from '../_lib/auth.js';
 
 interface VercelDeploymentItem {
   uid: string;

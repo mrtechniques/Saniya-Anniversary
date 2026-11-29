@@ -1,10 +1,10 @@
-import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth';
+import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth.js';
 import {
   CONFIG_FILE_PATH,
   fetchPublishedConfigFromGitHub,
   getGitHubConfigEnv,
-} from '../_lib/github';
-import { validateServerPublishConfig } from '../_lib/validation';
+} from '../_lib/github.js';
+import { validateServerPublishConfig } from '../_lib/validation.js';
 
 export async function POST(request: Request): Promise<Response> {
   if (!validateOrigin(request)) {

@@ -1,4 +1,4 @@
-import { getAuthenticatedSession, jsonResponse } from '../_lib/auth';
+import { getAuthenticatedSession, jsonResponse } from '../_lib/auth.js';
 
 export async function GET(request: Request): Promise<Response> {
   const session = getAuthenticatedSession(request);

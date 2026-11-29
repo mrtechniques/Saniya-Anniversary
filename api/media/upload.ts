@@ -1,5 +1,5 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
-import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth';
+import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth.js';
 
 const PHOTO_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif']);
 const VIDEO_EXTS = new Set(['.mp4', '.mov', '.mkv', '.webm', '.m4v', '.avi']);

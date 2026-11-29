@@ -2,7 +2,7 @@ import {
   buildClearSessionCookieHeader,
   jsonResponse,
   validateOrigin,
-} from '../_lib/auth';
+} from '../_lib/auth.js';
 
 export async function POST(request: Request): Promise<Response> {
   if (!validateOrigin(request)) {
