@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "version": 1,
-  "revision": 1,
-  "updatedAt": "2025-11-23T00:00:00.000Z",
+  "revision": 2,
+  "updatedAt": "2026-11-29T05:39:49.141Z",
   "couple": {
-    "groomName": "Arshad",
-    "brideName": "Saniya",
-    "weddingDate": "2025-11-23",
-    "autoCalculateAnniversary": false,
-    "anniversaryNumber": 1,
+    "groomName": "Basheer",
+    "brideName": "Sakeena",
+    "weddingDate": "1998-11-27",
+    "autoCalculateAnniversary": true,
+    "anniversaryNumber": 28,
     "websiteTitle": "Happy Anniversary",
     "pageTitle": "Happy Anniversary"
   },
@@ -20,401 +20,139 @@
     "kicker": "For the love of my life...",
     "coupleDisplay": "{GROOM} & {BRIDE}",
     "subtitle": "Happy {anniversaryOrdinal} Anniversary",
-    "tagline": "One year of us. A lifetime to go.",
-    "quote": "365 days of memories, countless reasons to love you, and forever still ahead.",
+    "tagline": "27 year of us. A lifetime to go.",
+    "quote": "10,227 days of memories, countless reasons to love you, and forever still ahead.",
     "scrollPrompt": "Scroll to begin our story",
-    "image": "/memories/photos/26.jpeg",
+    "image": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/1-fM7uOEGxSssYq1glYnoN3Wd56Gs0nd.jpeg",
     "position": {
-      "x": 50,
-      "y": 50,
-      "zoom": 1
+      "x": 44,
+      "y": 24,
+      "zoom": 1.75
     },
-    "overlayDarkness": 65
+    "overlayDarkness": 55
   },
   "storyHeader": {
     "eyebrow": "The First Year",
     "heading": "Our Story",
     "subheading": "Every beautiful forever begins with a moment."
   },
-  "stories": [
-    {
-      "id": "chapter-01",
-      "sequence": "01",
-      "photoId": 1,
-      "heading": "The Beginning of Forever",
-      "body": "Every picture holds a little piece of our story—the quiet certainty that from this day forward, every season would belong to us.",
-      "dateLabel": "23 November 2025",
-      "image": "/memories/photos/1.jpeg",
-      "plateLabel": "Plate 01",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": "chapter-02",
-      "sequence": "02",
-      "photoId": 2,
-      "heading": "Ordinary Days, Extraordinary Grace",
-      "body": "From ordinary days to extraordinary memories, everything became special with you. Even the simplest hours turned into treasures.",
-      "image": "/memories/photos/2.jpeg",
-      "plateLabel": "Plate 02",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": "chapter-03",
-      "sequence": "03",
-      "photoId": 3,
-      "heading": "Felt More Than Spoken",
-      "body": "Some moments are too beautiful to explain. They can only be felt—in a shared glance, a quiet laugh, and the peace of being understood.",
-      "image": "/memories/photos/3.jpeg",
-      "plateLabel": "Plate 03",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": "chapter-04",
-      "sequence": "04",
-      "photoId": 4,
-      "heading": "Always You",
-      "body": "And if I could live this whole first year all over again, through every small and sweeping moment, I would still choose you.",
-      "image": "/memories/photos/4.jpeg",
-      "plateLabel": "Plate 04",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    }
-  ],
+  "stories": [],
   "galleryHeader": {
     "heading": "A Thousand Memories, One Beautiful Story",
     "subheading": "Framed moments from our first year, preserved intact without losing a single detail."
   },
   "photos": [
     {
-      "id": 5,
-      "src": "/memories/photos/5.jpeg",
-      "plateLabel": "Plate 05",
-      "caption": "Captured in stillness, remembered with warmth.",
-      "objectPosition": "50% 50%",
+      "id": 30,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_20.01.47-li205Xqu3pBDiK8zSQAVt6h4nFVcuu.jpeg",
+      "plateLabel": "Plate 30",
+      "caption": "WhatsApp Image 2026 11 26 at 20.01.47",
       "position": {
         "x": 50,
         "y": 50,
         "zoom": 1
       },
+      "objectPosition": "50% 50%",
       "visible": true
     },
     {
-      "id": 6,
-      "src": "/memories/photos/6.jpeg",
-      "plateLabel": "Plate 06",
-      "caption": "A day we wished could linger just a little longer.",
-      "objectPosition": "50% 50%",
+      "id": 31,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_20.02.05-GZtZUo1iNUs7iseIZLhrkXm9jjynwh.jpeg",
+      "plateLabel": "Plate 31",
+      "caption": "WhatsApp Image 2026 11 26 at 20.02.05",
       "position": {
         "x": 50,
         "y": 50,
         "zoom": 1
       },
+      "objectPosition": "50% 50%",
       "visible": true
     },
     {
-      "id": 7,
-      "src": "/memories/photos/7.jpeg",
-      "plateLabel": "Plate 07",
-      "caption": "Soft light, familiar laughter, and you.",
-      "objectPosition": "50% 50%",
+      "id": 32,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_20.03.20-4virTDAAQQ1OYEqonOVtyZTPaRg16n.jpeg",
+      "plateLabel": "Plate 32",
+      "caption": "WhatsApp Image 2026 11 26 at 20.03.20",
       "position": {
         "x": 50,
         "y": 50,
         "zoom": 1
       },
+      "objectPosition": "50% 50%",
       "visible": true
     },
     {
-      "id": 8,
-      "src": "/memories/photos/8.jpeg",
-      "plateLabel": "Plate 08",
-      "caption": "Moments that needed no words at all.",
-      "objectPosition": "50% 50%",
+      "id": 33,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_20.04.20-tG0DAKlggJwEkXF20X7On7faA2PRAj.jpeg",
+      "plateLabel": "Plate 33",
+      "caption": "WhatsApp Image 2026 11 26 at 20.04.20",
       "position": {
         "x": 50,
         "y": 50,
         "zoom": 1
       },
+      "objectPosition": "50% 50%",
       "visible": true
     },
     {
-      "id": 9,
-      "src": "/memories/photos/9.jpeg",
-      "plateLabel": "Plate 09",
-      "caption": "One frame closer to a lifetime of memories.",
-      "objectPosition": "50% 50%",
+      "id": 34,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_20.04.48-EnTU3pw9Lb8s98uQvin7yXN1jyppkp.jpeg",
+      "plateLabel": "Plate 34",
+      "caption": "WhatsApp Image 2026 11 26 at 20.04.48",
       "position": {
         "x": 50,
         "y": 50,
         "zoom": 1
       },
+      "objectPosition": "50% 50%",
       "visible": true
     },
     {
-      "id": 10,
-      "src": "/memories/photos/10.jpeg",
-      "plateLabel": "Plate 10",
-      "caption": "The kind of happiness that feels effortlessly like home.",
-      "objectPosition": "50% 50%",
+      "id": 37,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/1-fM7uOEGxSssYq1glYnoN3Wd56Gs0nd.jpeg",
+      "plateLabel": "Plate 37",
+      "caption": "1",
       "position": {
         "x": 50,
         "y": 50,
         "zoom": 1
       },
+      "objectPosition": "50% 50%",
       "visible": true
     },
     {
-      "id": 11,
-      "src": "/memories/photos/11.jpeg",
-      "plateLabel": "Plate 11",
-      "caption": "Held tenderly in time, just as it felt.",
-      "objectPosition": "50% 50%",
+      "id": 38,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_21.06.35-3SG3R6GsjwYWgkKjfpr2Ln3b2xEjcG.jpeg",
+      "plateLabel": "Plate 02",
+      "caption": "With our beloved mom",
       "position": {
         "x": 50,
         "y": 50,
         "zoom": 1
       },
-      "visible": true
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "WhatsApp Image 2026-11-26 at 21.06.35.jpeg",
+      "fileSize": 68594,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
     },
     {
-      "id": 12,
-      "src": "/memories/photos/12.jpeg",
-      "plateLabel": "Plate 12",
-      "caption": "Little glances that say everything the heart feels.",
-      "objectPosition": "50% 50%",
+      "id": 39,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/IMG20230405195635-RM1INtAtknNWqKZ9kXZ3LkAO6sAYjY.jpg",
+      "plateLabel": "Plate 39",
+      "caption": "IMG20230405195635",
       "position": {
         "x": 50,
         "y": 50,
         "zoom": 1
       },
-      "visible": true
-    },
-    {
-      "id": 13,
-      "src": "/memories/photos/13.jpeg",
-      "plateLabel": "Plate 13",
-      "caption": "A quiet afternoon preserved in full.",
       "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 14,
-      "src": "/memories/photos/14.jpeg",
-      "plateLabel": "Plate 14",
-      "caption": "Together is still my favourite place to be.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 15,
-      "src": "/memories/photos/15.jpeg",
-      "plateLabel": "Plate 15",
-      "caption": "Every shared smile stays tucked inside this year.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 16,
-      "src": "/memories/photos/16.jpeg",
-      "plateLabel": "Plate 16",
-      "caption": "Unscripted, unhurried, and completely ours.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 17,
-      "src": "/memories/photos/17.jpeg",
-      "plateLabel": "Plate 17",
-      "caption": "Another chapter written simply by being together.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 18,
-      "src": "/memories/photos/18.jpeg",
-      "plateLabel": "Plate 18",
-      "caption": "Warmth that stays long after the moment passes.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 19,
-      "src": "/memories/photos/19.jpeg",
-      "plateLabel": "Plate 19",
-      "caption": "Simple days that became unforgettable because of you.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 20,
-      "src": "/memories/photos/20.jpeg",
-      "plateLabel": "Plate 20",
-      "caption": "Carrying this feeling into every year ahead.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 21,
-      "src": "/memories/photos/21.jpeg",
-      "plateLabel": "Plate 21",
-      "caption": "A small frame holding so much gratitude.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 22,
-      "src": "/memories/photos/22.jpeg",
-      "plateLabel": "Plate 22",
-      "caption": "Still looking at you the same way.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 23,
-      "src": "/memories/photos/23.jpeg",
-      "plateLabel": "Plate 23",
-      "caption": "Treasured details from our first chapter.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 24,
-      "src": "/memories/photos/24.jpeg",
-      "plateLabel": "Plate 24",
-      "caption": "All the warmth of our first three hundred and sixty-five days.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 25,
-      "src": "/memories/photos/25.jpeg",
-      "plateLabel": "Plate 25",
-      "caption": "Here is to every frame still waiting for us.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 27,
-      "src": "/memories/photos/27.jpeg",
-      "plateLabel": "Plate 27",
-      "caption": "Another quiet moment we will always carry with us.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 28,
-      "src": "/memories/photos/28.jpeg",
-      "plateLabel": "Plate 28",
-      "caption": "Still finding new favourites in every glance.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
-    },
-    {
-      "id": 29,
-      "src": "/memories/photos/29.jpeg",
-      "plateLabel": "Plate 29",
-      "caption": "Ending our first year just as warmly as it began.",
-      "objectPosition": "50% 50%",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "visible": true
+      "visible": true,
+      "originalFileName": "IMG20230405195635.jpg",
+      "fileSize": 2327056,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
     }
   ],
   "videoHeader": {
@@ -429,7 +167,7 @@
       "reelLabel": "Reel 01",
       "title": "In Motion — Reel I",
       "caption": "A living fragment of laughter and closeness.",
-      "visible": true
+      "visible": false
     },
     {
       "id": 2,
@@ -437,7 +175,7 @@
       "reelLabel": "Reel 02",
       "title": "In Motion — Reel II",
       "caption": "Because some moments deserve to move and breathe.",
-      "visible": true
+      "visible": false
     },
     {
       "id": 3,
@@ -445,7 +183,7 @@
       "reelLabel": "Reel 03",
       "title": "In Motion — Reel III",
       "caption": "A fleeting second kept forever in motion.",
-      "visible": true
+      "visible": false
     },
     {
       "id": 4,
@@ -453,7 +191,7 @@
       "reelLabel": "Reel 04",
       "title": "In Motion — Reel IV",
       "caption": "Our first year, playing back in warmth.",
-      "visible": true
+      "visible": false
     },
     {
       "id": 5,
@@ -461,7 +199,7 @@
       "reelLabel": "Reel 05",
       "title": "In Motion — Reel V",
       "caption": "Little expressions worth replaying forever.",
-      "visible": true
+      "visible": false
     },
     {
       "id": 6,
@@ -469,7 +207,7 @@
       "reelLabel": "Reel 06",
       "title": "In Motion — Reel VI",
       "caption": "Quiet joy, preserved just as it happened.",
-      "visible": true
+      "visible": false
     }
   ],
   "loveNotesHeader": {
@@ -513,17 +251,17 @@
     "heading": "A Little Something From My Heart",
     "salutation": "My Dearest {groom},",
     "paragraphs": [
-      "One year ago, we started a beautiful journey together.",
+      "27 year ago, we started a beautiful journey together.",
       "Thank you for being my person, my happiness, my comfort, and the one I get to call mine.",
       "Every moment with you is a memory I want to keep forever.",
       "And if I had to choose all over again, I'd still choose you.",
-      "This is just the first chapter of our forever."
+      "This is just a chapter in our forever."
     ],
     "closing": "With all my love,",
     "signature": "{bride} ❤️"
   },
   "finalMessage": {
-    "lead": "One year down...",
+    "lead": "27 year down...",
     "animatedLine": "Forever to go. ❤️",
     "anniversaryGreeting": "Happy {anniversaryOrdinalWord} Anniversary, {groom}.",
     "signOff": "With love, {bride}.",
