@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "version": 1,
-  "revision": 5,
-  "updatedAt": "2026-11-29T06:51:00.715Z",
+  "revision": 6,
+  "updatedAt": "2026-11-29T09:57:47.225Z",
   "couple": {
     "groomName": "Basheer",
     "brideName": "Sakeena",
-    "weddingDate": "1998-11-27",
+    "weddingDate": "1998-11-29",
     "autoCalculateAnniversary": true,
     "anniversaryNumber": 28,
     "websiteTitle": "Happy Anniversary",
@@ -20,7 +20,7 @@
     "kicker": "For the love of my life...",
     "coupleDisplay": "{GROOM} & {BRIDE}",
     "subtitle": "Happy {anniversaryOrdinal} Anniversary",
-    "tagline": "27 year of us. A lifetime to go.",
+    "tagline": "28 year of us. A lifetime to go.",
     "quote": "10,227 days of memories, countless reasons to love you, and forever still ahead.",
     "scrollPrompt": "Scroll to begin our story",
     "image": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/1-fM7uOEGxSssYq1glYnoN3Wd56Gs0nd.jpeg",
@@ -355,8 +355,7 @@
         "zoom": 1
       },
       "objectPosition": "50% 50%",
-      "visible": false,
-      "previewSupported": true
+      "visible": false
     },
     {
       "id": 32,
@@ -468,7 +467,7 @@
     "heading": "A Little Something From My Heart",
     "salutation": "My Dearest {groom},",
     "paragraphs": [
-      "27 year ago, we started a beautiful journey together.",
+      "28 year ago, we started a beautiful journey together.",
       "Thank you for being my person, my happiness, my comfort, and the one I get to call mine.",
       "Every moment with you is a memory I want to keep forever.",
       "And if I had to choose all over again, I'd still choose you.",
