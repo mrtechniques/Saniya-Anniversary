@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "version": 1,
-  "revision": 2,
-  "updatedAt": "2026-11-29T05:39:49.141Z",
+  "revision": 3,
+  "updatedAt": "2026-11-29T06:01:02.449Z",
   "couple": {
     "groomName": "Basheer",
     "brideName": "Sakeena",
@@ -36,7 +36,40 @@
     "heading": "Our Story",
     "subheading": "Every beautiful forever begins with a moment."
   },
-  "stories": [],
+  "stories": [
+    {
+      "id": "chapter-1795930923126",
+      "sequence": "01",
+      "photoId": 101,
+      "heading": "Together forever",
+      "body": "this is the photo we took for our atm",
+      "dateLabel": "",
+      "image": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/IMG20230405195635-RM1INtAtknNWqKZ9kXZ3LkAO6sAYjY.jpg",
+      "plateLabel": "",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "chapter-1795931008946",
+      "sequence": "02",
+      "photoId": 102,
+      "heading": "A New Chapter Together",
+      "body": "Write the story behind this cherished memory.",
+      "dateLabel": "",
+      "image": "/memories/photos/1.jpeg",
+      "plateLabel": "Plate 02",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    }
+  ],
   "galleryHeader": {
     "heading": "A Thousand Memories, One Beautiful Story",
     "subheading": "Framed moments from our first year, preserved intact without losing a single detail."
@@ -54,6 +87,40 @@
       },
       "objectPosition": "50% 50%",
       "visible": true
+    },
+    {
+      "id": 39,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/IMG20230405195635-RM1INtAtknNWqKZ9kXZ3LkAO6sAYjY.jpg",
+      "plateLabel": "Plate 39",
+      "caption": "IMG20230405195635",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "IMG20230405195635.jpg",
+      "fileSize": 2327056,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 38,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_21.06.35-3SG3R6GsjwYWgkKjfpr2Ln3b2xEjcG.jpeg",
+      "plateLabel": "Plate 02",
+      "caption": "With our beloved mom",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "WhatsApp Image 2026-11-26 at 21.06.35.jpeg",
+      "fileSize": 68594,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
     },
     {
       "id": 31,
@@ -108,23 +175,10 @@
       "visible": true
     },
     {
-      "id": 37,
-      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/1-fM7uOEGxSssYq1glYnoN3Wd56Gs0nd.jpeg",
-      "plateLabel": "Plate 37",
-      "caption": "1",
-      "position": {
-        "x": 50,
-        "y": 50,
-        "zoom": 1
-      },
-      "objectPosition": "50% 50%",
-      "visible": true
-    },
-    {
-      "id": 38,
-      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_21.06.35-3SG3R6GsjwYWgkKjfpr2Ln3b2xEjcG.jpeg",
-      "plateLabel": "Plate 02",
-      "caption": "With our beloved mom",
+      "id": 40,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/8-jIW5hG90z1Yoky9EfIc8l1XL2L0OYZ.jpeg",
+      "plateLabel": "Plate 40",
+      "caption": "8",
       "position": {
         "x": 50,
         "y": 50,
@@ -132,16 +186,16 @@
       },
       "objectPosition": "50% 50%",
       "visible": true,
-      "originalFileName": "WhatsApp Image 2026-11-26 at 21.06.35.jpeg",
-      "fileSize": 68594,
+      "originalFileName": "8.jpeg",
+      "fileSize": 137450,
       "mimeType": "image/jpeg",
       "previewSupported": true
     },
     {
-      "id": 39,
-      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/IMG20230405195635-RM1INtAtknNWqKZ9kXZ3LkAO6sAYjY.jpg",
-      "plateLabel": "Plate 39",
-      "caption": "IMG20230405195635",
+      "id": 41,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/3-IQRLoClO9uJISPR1NVxF8XSUYzpWcu.jpeg",
+      "plateLabel": "Plate 41",
+      "caption": "3",
       "position": {
         "x": 50,
         "y": 50,
@@ -149,8 +203,179 @@
       },
       "objectPosition": "50% 50%",
       "visible": true,
-      "originalFileName": "IMG20230405195635.jpg",
-      "fileSize": 2327056,
+      "originalFileName": "3.jpeg",
+      "fileSize": 172262,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 42,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/4-rbixQd3SB4lUmIEC5xfS8LXm87eXLT.jpeg",
+      "plateLabel": "Plate 42",
+      "caption": "4",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "4.jpeg",
+      "fileSize": 101587,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 43,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/5-2VLY2lQdf6I8yNKoTqNhUYzJ17Ibtx.jpeg",
+      "plateLabel": "Plate 43",
+      "caption": "5",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "5.jpeg",
+      "fileSize": 90371,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 44,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/6-ptMIbmXJfppdqK5wBsjbyT6eDjVSR8.jpeg",
+      "plateLabel": "Plate 44",
+      "caption": "6",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "6.jpeg",
+      "fileSize": 457085,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 45,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/7-rxXxbpbnx0069DDNXnK45NXtNsyyzS.jpeg",
+      "plateLabel": "Plate 45",
+      "caption": "7",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "7.jpeg",
+      "fileSize": 812488,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 46,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/8-mFnngn1asABeLbJIiLEldwNu6dU4LM.jpeg",
+      "plateLabel": "Plate 46",
+      "caption": "8",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "8.jpeg",
+      "fileSize": 155521,
+      "mimeType": "image/jpeg",
+      "compatibilityNote": "A file named \"8.jpeg\" is already in your list (duplicate filename).",
+      "previewSupported": true
+    },
+    {
+      "id": 47,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/9-w5bSPFvrdGPcRgfrYejfE0D93X9djS.jpeg",
+      "plateLabel": "Plate 47",
+      "caption": "9",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "9.jpeg",
+      "fileSize": 160260,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 48,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_20.04.20-NCTCAR7js0ba6jERB7uAaBYs8dNHv3.jpeg",
+      "plateLabel": "Plate 48",
+      "caption": "WhatsApp Image 2026 11 26 at 20.04.20",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "WhatsApp Image 2026-11-26 at 20.04.20.jpeg",
+      "fileSize": 220764,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 49,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-26_at_20.04.48-LGLCNm13jWID9CdvuVmwuA8x3Dvwe4.jpeg",
+      "plateLabel": "Plate 49",
+      "caption": "WhatsApp Image 2026 11 26 at 20.04.48",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "WhatsApp Image 2026-11-26 at 20.04.48.jpeg",
+      "fileSize": 160637,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 50,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-29_at_11.09.35-nwZmMoLwqmCljFTSuD5KHcIewHR5hX.jpeg",
+      "plateLabel": "Plate 50",
+      "caption": "WhatsApp Image 2026 11 29 at 11.09.35",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "WhatsApp Image 2026-11-29 at 11.09.35.jpeg",
+      "fileSize": 160370,
+      "mimeType": "image/jpeg",
+      "previewSupported": true
+    },
+    {
+      "id": 51,
+      "src": "https://q3sewccehb15k6js.public.blob.vercel-storage.com/anniversary/photos/WhatsApp_Image_2026-11-29_at_11.13.37-7zvYzWbC11DCWHolqjjhTl5ACBMQzB.jpeg",
+      "plateLabel": "Plate 51",
+      "caption": "WhatsApp Image 2026 11 29 at 11.13.37",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "objectPosition": "50% 50%",
+      "visible": true,
+      "originalFileName": "WhatsApp Image 2026-11-29 at 11.13.37.jpeg",
+      "fileSize": 98491,
       "mimeType": "image/jpeg",
       "previewSupported": true
     }
