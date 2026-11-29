@@ -1,11 +1,14 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
   Download,
   Info,
+  Loader2,
+  Rocket,
   RotateCcw,
   Save,
+  Trash2,
   Upload,
 } from 'lucide-react';
 import {
@@ -23,18 +26,57 @@ import {
   EditorCard,
 } from './EditorPrimitives';
 
+type PublishPhase =
+  | 'idle'
+  | 'preparing'
+  | 'validating'
+  | 'committing'
+  | 'deployment_triggered'
+  | 'building'
+  | 'ready'
+  | 'unverified'
+  | 'failed';
+
+const PHASE_LABELS: Record<Exclude<PublishPhase, 'idle'>, string> = {
+  preparing: 'Preparing changes...',
+  validating: 'Validating configuration...',
+  committing: 'Saving configuration to GitHub...',
+  deployment_triggered: 'Deployment triggered on Vercel...',
+  building: 'Building production website...',
+  ready: 'Your anniversary website has been successfully updated.',
+  unverified:
+    'Changes committed successfully. Vercel deployment has been triggered and is still processing.',
+  failed: 'Publishing or deployment failed.',
+};
+
+function collectBlobUrls(config: WebsiteConfig): Set<string> {
+  const urls = new Set<string>();
+  const addIfBlob = (url?: string) => {
+    if (url && url.includes('blob.vercel-storage.com')) {
+      urls.add(url);
+    }
+  };
+  addIfBlob(config.hero.image);
+  config.stories.forEach((s) => addIfBlob(s.image));
+  config.photos.forEach((p) => addIfBlob(p.src));
+  config.videos.forEach((v) => addIfBlob(v.src));
+  return urls;
+}
+
 interface ConfigurationManagerProps {
   onNotify: (type: 'success' | 'error', message: string) => void;
 }
 
 export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
   const {
+    publishedConfig,
     draftConfig,
     isDirty,
-    saveDraft,
+    saveLocalDraft,
     discardDraftChanges,
     resetToDefaults,
     applyImportedConfig,
+    markPublishedSuccess,
     exportConfigJson,
   } = useWebsiteConfig();
 
@@ -43,15 +85,204 @@ export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
   const [importError, setImportError] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const [publishPhase, setPublishPhase] = useState<PublishPhase>('idle');
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [commitInfo, setCommitInfo] = useState<{
+    commitSha: string;
+    revision: number;
+    branch?: string;
+  } | null>(null);
+  const [unusedBlobUrls, setUnusedBlobUrls] = useState<string[]>([]);
+  const [cleaningUp, setCleaningUp] = useState(false);
+
   const publishValidation = validatePublishConfig(draftConfig);
   const validPhotoCount = getValidVisiblePhotos(draftConfig).length;
+  const isPublishing =
+    publishPhase === 'preparing' ||
+    publishPhase === 'validating' ||
+    publishPhase === 'committing' ||
+    publishPhase === 'deployment_triggered' ||
+    publishPhase === 'building';
+
+  // Poll Vercel deployment status when commit succeeds and VERCEL_TOKEN is configured
+  useEffect(() => {
+    if (
+      (publishPhase !== 'deployment_triggered' && publishPhase !== 'building') ||
+      !commitInfo?.commitSha
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    let attempts = 0;
+    const maxAttempts = 45; // ~3 minutes
+
+    const poll = async () => {
+      if (cancelled) return;
+      attempts += 1;
+      try {
+        const res = await fetch(
+          `/api/admin/deploy-status?commitSha=${encodeURIComponent(commitInfo.commitSha)}`,
+          { cache: 'no-store' },
+        );
+        const data = (await res.json().catch(() => ({}))) as {
+          status?: string;
+          message?: string;
+        };
+
+        if (cancelled) return;
+
+        if (data.status === 'ready') {
+          setPublishPhase('ready');
+          onNotify('success', PHASE_LABELS.ready);
+          return;
+        }
+        if (data.status === 'failed') {
+          setPublishPhase('failed');
+          setPublishError('Vercel production build failed. Check Vercel deployment logs.');
+          onNotify('error', 'Vercel production build failed.');
+          return;
+        }
+        if (data.status === 'unverified') {
+          setPublishPhase('unverified');
+          onNotify('success', PHASE_LABELS.unverified);
+          return;
+        }
+        if (data.status === 'building') {
+          setPublishPhase('building');
+        }
+      } catch {
+        // Keep polling until maxAttempts
+      }
+
+      if (attempts >= maxAttempts && !cancelled) {
+        setPublishPhase('unverified');
+        return;
+      }
+
+      if (!cancelled) {
+        window.setTimeout(() => void poll(), 4000);
+      }
+    };
+
+    const timer = window.setTimeout(() => void poll(), 3000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [commitInfo?.commitSha, onNotify, publishPhase]);
+
+  const handlePublishLive = async () => {
+    if (isPublishing) return;
+
+    setPublishError(null);
+    setPublishPhase('preparing');
+
+    const prevPublishedBlobs = collectBlobUrls(publishedConfig);
+
+    setPublishPhase('validating');
+    if (!publishValidation.valid) {
+      setPublishPhase('failed');
+      const msg = publishValidation.errors[0] ?? 'Validation failed.';
+      setPublishError(msg);
+      onNotify('error', msg);
+      return;
+    }
+
+    setPublishPhase('committing');
+    try {
+      const res = await fetch('/api/admin/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config: draftConfig }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        commitSha?: string;
+        revision?: number;
+        updatedAt?: string;
+        branch?: string;
+        deploymentCheckAvailable?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setPublishPhase('failed');
+        const errMsg = data.error ?? `Publish failed with status ${res.status}.`;
+        setPublishError(errMsg);
+        onNotify('error', errMsg);
+        return;
+      }
+
+      const nextPublished: WebsiteConfig = {
+        ...draftConfig,
+        schemaVersion: 1,
+        version: 1,
+        revision: data.revision ?? draftConfig.revision + 1,
+        updatedAt: data.updatedAt ?? new Date().toISOString(),
+      };
+
+      markPublishedSuccess(nextPublished);
+
+      // Compute unused Blob URLs from previous published config for optional safe cleanup
+      const nextBlobs = collectBlobUrls(nextPublished);
+      const orphaned = Array.from(prevPublishedBlobs).filter((url) => !nextBlobs.has(url));
+      setUnusedBlobUrls(orphaned);
+
+      setCommitInfo({
+        commitSha: data.commitSha ?? '',
+        revision: nextPublished.revision,
+        branch: data.branch,
+      });
+
+      if (data.deploymentCheckAvailable && data.commitSha) {
+        setPublishPhase('deployment_triggered');
+      } else {
+        setPublishPhase('unverified');
+        onNotify('success', PHASE_LABELS.unverified);
+      }
+    } catch {
+      setPublishPhase('failed');
+      const errMsg = 'Could not reach /api/admin/publish. Ensure you are running on Vercel.';
+      setPublishError(errMsg);
+      onNotify('error', errMsg);
+    }
+  };
+
+  const handleCleanupUnusedMedia = async () => {
+    if (unusedBlobUrls.length === 0 || cleaningUp) return;
+    setCleaningUp(true);
+    try {
+      const res = await fetch('/api/media/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ urls: unusedBlobUrls }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        deleted?: string[];
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        onNotify('error', data.error ?? 'Failed to delete unused Blob media.');
+        return;
+      }
+      setUnusedBlobUrls([]);
+      onNotify('success', `Cleaned up ${data.deleted?.length ?? 0} unused Blob asset(s).`);
+    } catch {
+      onNotify('error', 'Failed to reach /api/media/delete.');
+    } finally {
+      setCleaningUp(false);
+    }
+  };
 
   const handleSaveDraft = () => {
-    const ok = saveDraft();
+    const ok = saveLocalDraft();
     if (ok) {
-      onNotify('success', 'Draft saved to browser localStorage.');
+      onNotify('success', 'Temporary draft saved in this browser.');
     } else {
-      onNotify('error', 'Could not save to localStorage (storage quota or private mode).');
+      onNotify('error', 'Could not save local draft.');
     }
   };
 
@@ -66,21 +297,6 @@ export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  };
-
-  const handleExportDraft = () => {
-    downloadJson('anniversary-config-draft.json');
-    onNotify('success', 'Configuration exported as JSON.');
-  };
-
-  const handleExportPublishReady = () => {
-    if (!publishValidation.valid) {
-      onNotify('error', publishValidation.errors[0] ?? 'Validation failed.');
-      return;
-    }
-    saveDraft();
-    downloadJson('anniversary-config-publish.json');
-    onNotify('success', 'Publish-ready configuration saved and exported!');
   };
 
   const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
@@ -114,30 +330,30 @@ export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
 
   const handleConfirmImport = () => {
     if (!pendingImport) return;
-    applyImportedConfig(pendingImport, true);
+    applyImportedConfig(pendingImport);
     setPendingImport(null);
     setImportError(null);
-    onNotify('success', 'Imported configuration applied and saved.');
+    onNotify('success', 'Imported configuration loaded into draft. Click Publish Changes to go live.');
   };
 
   const handleResetAll = () => {
     resetToDefaults();
     setConfirmReset(false);
-    onNotify('success', 'Website configuration reset to original defaults.');
+    onNotify('success', 'Draft reset to original defaults. Click Publish Changes to apply live.');
   };
 
   return (
     <div className="space-y-6">
-      {/* Publish Readiness & Save */}
+      {/* Live Publishing & Deployment Status */}
       <EditorCard
-        title="Save & Publish Readiness"
-        description="Save drafts anytime in your browser. Publishing requires at least 8 valid photographs and all required couple details."
+        title="Publish Live Website"
+        description="Commit your configuration to GitHub and trigger an automatic Vercel production deployment for all visitors."
       >
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#C6A36A]/40 bg-[#FCECEF]/45 p-4">
             <div>
               <p className="text-xs uppercase tracking-[0.16em] text-[#6D1025] font-medium">
-                Gallery Photo Requirement
+                Published Revision #{publishedConfig.revision} · Gallery Requirement
               </p>
               <p className="text-sm font-medium text-[#310916] mt-0.5 tabular-nums">
                 {validPhotoCount} / {MINIMUM_PUBLISH_PHOTOS} minimum photographs
@@ -177,20 +393,56 @@ export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={handleSaveDraft} className={buttonPrimaryClass}>
-              <Save className="w-3.5 h-3.5" aria-hidden="true" />
-              Save Draft
-            </button>
+          {/* Deployment Status Banner */}
+          {publishPhase !== 'idle' && (
+            <div
+              className={`rounded-[10px] border p-4 space-y-2 text-xs ${
+                publishPhase === 'failed'
+                  ? 'border-[#B52B45] bg-[#FCECEF] text-[#6D1025]'
+                  : publishPhase === 'ready'
+                    ? 'border-[#C6A36A] bg-[#FFF8F2] text-[#310916]'
+                    : 'border-[#C6A36A]/60 bg-[#FCECEF]/50 text-[#310916]'
+              }`}
+            >
+              <div className="flex items-center gap-2 font-medium text-sm">
+                {isPublishing ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[#6D1025]" aria-hidden="true" />
+                ) : publishPhase === 'failed' ? (
+                  <AlertCircle className="w-4 h-4 text-[#B52B45]" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4 text-[#6D1025]" aria-hidden="true" />
+                )}
+                <span>{PHASE_LABELS[publishPhase]}</span>
+              </div>
+              {publishError && <p className="text-[#B52B45]">{publishError}</p>}
+              {commitInfo?.commitSha && (
+                <p className="text-[11px] text-[#490D20]/75 tabular-nums">
+                  GitHub Commit: <code>{commitInfo.commitSha.slice(0, 7)}</code> · Revision{' '}
+                  {commitInfo.revision}
+                  {commitInfo.branch ? ` (${commitInfo.branch})` : ''}
+                </p>
+              )}
+            </div>
+          )}
 
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              disabled={!publishValidation.valid}
-              onClick={handleExportPublishReady}
+              disabled={!publishValidation.valid || isPublishing}
+              onClick={() => void handlePublishLive()}
               className={buttonPrimaryClass}
             >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              Publish &amp; Export JSON
+              {isPublishing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Rocket className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              {isPublishing ? 'Publishing...' : 'Publish Changes'}
+            </button>
+
+            <button type="button" onClick={handleSaveDraft} className={buttonSecondaryClass}>
+              <Save className="w-3.5 h-3.5" aria-hidden="true" />
+              Save Local Draft
             </button>
 
             {isDirty && (
@@ -198,43 +450,69 @@ export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
                 type="button"
                 onClick={() => {
                   discardDraftChanges();
-                  onNotify('success', 'Reverted unsaved draft changes.');
+                  onNotify('success', 'Reverted to currently published configuration.');
                 }}
                 className={buttonSecondaryClass}
               >
-                Discard Unsaved Changes
+                Discard Unsaved Draft
               </button>
             )}
           </div>
 
-          <div className="rounded-[8px] border border-[#6D1025]/15 bg-white p-4 text-xs text-[#490D20]/85 space-y-2 leading-relaxed">
+          {/* Safe Post-Publish Media Cleanup */}
+          {unusedBlobUrls.length > 0 &&
+            (publishPhase === 'ready' || publishPhase === 'unverified') && (
+              <div className="rounded-[10px] border border-[#C6A36A] bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-[#310916]">
+                  <p className="font-medium text-[#6D1025]">
+                    {unusedBlobUrls.length} replaced/removed Blob asset(s) are no longer referenced
+                  </p>
+                  <p className="text-[#490D20]/75 mt-0.5">
+                    Safe cleanup verifies the asset is not used in the published configuration before
+                    deleting from Vercel Blob.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={cleaningUp}
+                  onClick={() => void handleCleanupUnusedMedia()}
+                  className={buttonSecondaryClass}
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  {cleaningUp ? 'Cleaning...' : 'Clean Up Unused Media'}
+                </button>
+              </div>
+            )}
+
+          <div className="rounded-[8px] border border-[#6D1025]/15 bg-white p-4 text-xs text-[#490D20]/85 space-y-1.5 leading-relaxed">
             <p className="font-medium text-[#6D1025] flex items-center gap-1.5">
               <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
-              How Frontend-Only Persistence &amp; Deployment Works
+              Live Publishing Architecture
             </p>
             <p>
-              <strong>Local Browser Storage:</strong> Saving a draft stores your changes in{' '}
-              <code>localStorage</code> on <strong>this browser and device only</strong>. Changes
-              do not automatically synchronize between different devices.
-            </p>
-            <p>
-              <strong>Updating the Public Website:</strong> Because there is no backend or
-              database, permanently updating the deployed website for everyone requires exporting
-              your JSON configuration, updating the project&apos;s media/config files (e.g.
-              copying new photos into <code>public/memories/photos/</code>), and redeploying.
+              Media uploads are stored permanently in <strong>Vercel Blob</strong>. Clicking{' '}
+              <strong>Publish Changes</strong> commits <code>public/data/anniversary.json</code>{' '}
+              to your GitHub repository and triggers an automatic Vercel production deployment.
             </p>
           </div>
         </div>
       </EditorCard>
 
-      {/* Export / Import */}
+      {/* Export / Import Backup */}
       <EditorCard
-        title="Export & Import Configuration"
-        description="Download your complete website settings as JSON or restore from a previously exported file."
+        title="Export & Import Backup (JSON)"
+        description="Download a backup of your configuration or restore from a JSON file."
       >
         <div className="space-y-4">
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={handleExportDraft} className={buttonSecondaryClass}>
+            <button
+              type="button"
+              onClick={() => {
+                downloadJson('anniversary-config-backup.json');
+                onNotify('success', 'Configuration exported as JSON.');
+              }}
+              className={buttonSecondaryClass}
+            >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Export Settings (JSON)
             </button>
@@ -296,7 +574,7 @@ export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
                   onClick={handleConfirmImport}
                   className={buttonPrimaryClass}
                 >
-                  Confirm &amp; Replace Settings
+                  Confirm &amp; Load into Draft
                 </button>
                 <button
                   type="button"
@@ -313,8 +591,8 @@ export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
 
       {/* Reset to Defaults */}
       <EditorCard
-        title="Reset to Defaults"
-        description="Restore the original Arshad & Saniya anniversary configuration."
+        title="Reset Draft to Defaults"
+        description="Restore the original Arshad & Saniya configuration into your draft."
       >
         {!confirmReset ? (
           <button
@@ -328,10 +606,10 @@ export function ConfigurationManager({ onNotify }: ConfigurationManagerProps) {
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs text-[#6D1025] font-medium">
-              Are you sure? This will overwrite your saved customizations on this browser.
+              Are you sure? This will replace your current draft.
             </span>
             <button type="button" onClick={handleResetAll} className={buttonPrimaryClass}>
-              Yes, Reset Everything
+              Yes, Reset Draft
             </button>
             <button
               type="button"

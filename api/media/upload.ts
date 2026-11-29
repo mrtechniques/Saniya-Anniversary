@@ -1,0 +1,112 @@
+import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
+import { getAuthenticatedSession, jsonResponse, validateOrigin } from '../_lib/auth';
+
+const PHOTO_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif']);
+const VIDEO_EXTS = new Set(['.mp4', '.mov', '.mkv', '.webm', '.m4v', '.avi']);
+
+const PHOTO_CONTENT_TYPES = [
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+  'image/heic-sequence',
+  'image/heif-sequence',
+  'application/octet-stream',
+];
+
+const VIDEO_CONTENT_TYPES = [
+  'video/mp4',
+  'video/quicktime',
+  'video/x-matroska',
+  'video/webm',
+  'video/x-m4v',
+  'video/x-msvideo',
+  'video/avi',
+  'application/octet-stream',
+];
+
+function getExt(pathname: string): string {
+  const idx = pathname.lastIndexOf('.');
+  return idx >= 0 ? pathname.slice(idx).toLowerCase() : '';
+}
+
+export async function POST(request: Request): Promise<Response> {
+  if (!validateOrigin(request)) {
+    return jsonResponse({ error: 'Invalid request origin.' }, 403);
+  }
+
+  let body: HandleUploadBody;
+  try {
+    body = (await request.json()) as HandleUploadBody;
+  } catch {
+    return jsonResponse({ error: 'Invalid upload request payload.' }, 400);
+  }
+
+  try {
+    const json = await handleUpload({
+      body,
+      request,
+      onBeforeGenerateToken: async (pathname, clientPayload) => {
+        // Verify owner authentication before issuing any upload token
+        const session = getAuthenticatedSession(request);
+        if (!session) {
+          throw new Error('Unauthorized: owner login required.');
+        }
+
+        let mediaKind: 'photo' | 'video' = 'photo';
+        let fileSize = 0;
+        if (clientPayload) {
+          try {
+            const parsed = JSON.parse(clientPayload) as {
+              kind?: 'photo' | 'video';
+              size?: number;
+            };
+            if (parsed.kind === 'video') mediaKind = 'video';
+            if (typeof parsed.size === 'number') fileSize = parsed.size;
+          } catch {
+            // Ignore malformed optional clientPayload
+          }
+        }
+
+        const ext = getExt(pathname);
+        const isPhoto = mediaKind === 'photo' && PHOTO_EXTS.has(ext);
+        const isVideo = mediaKind === 'video' && VIDEO_EXTS.has(ext);
+
+        if (!isPhoto && !isVideo) {
+          throw new Error(
+            `Unsupported ${mediaKind} file extension "${ext || 'unknown'}".`,
+          );
+        }
+
+        const maxBytes = mediaKind === 'photo' ? 100 * 1024 * 1024 : 500 * 1024 * 1024;
+        if (fileSize > maxBytes) {
+          throw new Error(
+            `File exceeds maximum allowed size of ${mediaKind === 'photo' ? '100 MB' : '500 MB'}.`,
+          );
+        }
+
+        return {
+          allowedContentTypes:
+            mediaKind === 'photo' ? PHOTO_CONTENT_TYPES : VIDEO_CONTENT_TYPES,
+          maximumSizeInBytes: maxBytes,
+          addRandomSuffix: true,
+          tokenPayload: JSON.stringify({
+            kind: mediaKind,
+            uploadedAt: new Date().toISOString(),
+          }),
+        };
+      },
+      onUploadCompleted: async () => {
+        // Configuration is committed once on Publish Changes, not per upload.
+      },
+    });
+
+    return jsonResponse(json, 200);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Upload failed.';
+    const status = message.startsWith('Unauthorized') ? 401 : 400;
+    return jsonResponse({ error: message }, status);
+  }
+}

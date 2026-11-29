@@ -7,6 +7,7 @@ import {
   processPhotoFile,
   validateMediaFile,
 } from '../../utils/mediaSupport';
+import { uploadMediaToVercelBlob } from '../../utils/blobUpload';
 import {
   EditorCard,
   FieldLabel,
@@ -35,7 +36,7 @@ export function HeroEditor() {
     e.target.value = '';
     if (!file) return;
 
-    setUploadNotice(null);
+    setUploadNotice('Validating & uploading hero photograph...');
     const validation = await validateMediaFile(file, 'photo', new Set());
     if (!validation.valid) {
       setUploadNotice(validation.error ?? 'Unsupported photo file.');
@@ -43,17 +44,25 @@ export function HeroEditor() {
     }
 
     const processed = await processPhotoFile(file);
-    if (!processed.previewSupported || !processed.previewUrl) {
-      setUploadNotice(
-        processed.compatibilityNote ?? 'Could not decode this photo format in this browser.',
-      );
-      return;
+    if (processed.previewSupported && processed.previewUrl) {
+      updateHero({ image: processed.previewUrl });
     }
 
-    if (processed.compatibilityNote) {
-      setUploadNotice(processed.compatibilityNote);
+    const uploaded = await uploadMediaToVercelBlob(file, 'photo', (pct) => {
+      setUploadNotice(`Uploading hero photograph to Vercel Blob (${pct}%)...`);
+    });
+
+    if (uploaded.ok && uploaded.url) {
+      updateHero({ image: uploaded.url });
+      setUploadNotice(
+        processed.compatibilityNote ??
+          'Uploaded to Vercel Blob. Click Publish Changes to make it live.',
+      );
+    } else {
+      setUploadNotice(
+        `Upload failed: ${uploaded.error ?? 'Unknown error'}. Keeping temporary local preview only.`,
+      );
     }
-    updateHero({ image: processed.previewUrl });
   };
 
   return (

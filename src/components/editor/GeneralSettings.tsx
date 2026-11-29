@@ -1,4 +1,4 @@
-import { Lock, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useWebsiteConfig } from '../../context/ConfigContext';
 import {
   buttonSecondaryClass,
@@ -272,66 +272,6 @@ export function GeneralSettings() {
                 />
               </div>
             ))}
-          </div>
-        </div>
-      </EditorCard>
-
-      <EditorCard
-        title="Optional Editor PIN Gate"
-        description="Prevent accidental edits on this browser with a simple client-side PIN."
-      >
-        <div className="space-y-4">
-          <div className="rounded-[8px] border border-[#C6A36A]/45 bg-[#FCECEF]/50 p-3.5 flex items-start gap-2.5 text-xs text-[#490D20]/85 leading-relaxed">
-            <ShieldAlert className="w-4 h-4 text-[#6D1025] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              <strong>Note:</strong> Client-side PIN protection only prevents accidental access in
-              this browser. Because this website has no backend or database, a client-side PIN is
-              not strong security. The public homepage (<code>/</code>) always remains accessible
-              without a PIN.
-            </span>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <label className="inline-flex items-center gap-2.5 text-sm text-[#310916] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={draftConfig.editorAccess.pinEnabled}
-                onChange={(e) =>
-                  updateDraft((prev) => ({
-                    ...prev,
-                    editorAccess: {
-                      ...prev.editorAccess,
-                      pinEnabled: e.target.checked,
-                    },
-                  }))
-                }
-                className="rounded border-[#6D1025]/30 accent-[#6D1025]"
-              />
-              <Lock className="w-4 h-4 text-[#6D1025]" aria-hidden="true" />
-              Require PIN to open /edit
-            </label>
-
-            {draftConfig.editorAccess.pinEnabled && (
-              <div className="sm:w-52">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={12}
-                  value={draftConfig.editorAccess.pinCode}
-                  onChange={(e) =>
-                    updateDraft((prev) => ({
-                      ...prev,
-                      editorAccess: {
-                        ...prev.editorAccess,
-                        pinCode: e.target.value,
-                      },
-                    }))
-                  }
-                  placeholder="Enter 4-6 digit PIN"
-                  className={inputClassName}
-                />
-              </div>
-            )}
           </div>
         </div>
       </EditorCard>

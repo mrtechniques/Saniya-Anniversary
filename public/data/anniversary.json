@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "revision": 1,
+  "updatedAt": "2025-11-23T00:00:00.000Z",
+  "couple": {
+    "groomName": "Arshad",
+    "brideName": "Saniya",
+    "weddingDate": "2025-11-23",
+    "autoCalculateAnniversary": false,
+    "anniversaryNumber": 1,
+    "websiteTitle": "A Year of Us",
+    "pageTitle": "A Year of Us — {groom} & {bride}"
+  },
+  "loading": {
+    "headline": "A little world made with love...",
+    "subline": "Preparing our beautiful memories"
+  },
+  "hero": {
+    "kicker": "For the love of my life...",
+    "coupleDisplay": "{GROOM} & {BRIDE}",
+    "subtitle": "Happy {anniversaryOrdinal} Anniversary",
+    "tagline": "One year of us. A lifetime to go.",
+    "quote": "365 days of memories, countless reasons to love you, and forever still ahead.",
+    "scrollPrompt": "Scroll to begin our story",
+    "image": "/memories/photos/26.jpeg",
+    "position": {
+      "x": 50,
+      "y": 50,
+      "zoom": 1
+    },
+    "overlayDarkness": 65
+  },
+  "storyHeader": {
+    "eyebrow": "The First Year",
+    "heading": "Our Story",
+    "subheading": "Every beautiful forever begins with a moment."
+  },
+  "stories": [
+    {
+      "id": "chapter-01",
+      "sequence": "01",
+      "photoId": 1,
+      "heading": "The Beginning of Forever",
+      "body": "Every picture holds a little piece of our story—the quiet certainty that from this day forward, every season would belong to us.",
+      "dateLabel": "23 November 2025",
+      "image": "/memories/photos/1.jpeg",
+      "plateLabel": "Plate 01",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "chapter-02",
+      "sequence": "02",
+      "photoId": 2,
+      "heading": "Ordinary Days, Extraordinary Grace",
+      "body": "From ordinary days to extraordinary memories, everything became special with you. Even the simplest hours turned into treasures.",
+      "image": "/memories/photos/2.jpeg",
+      "plateLabel": "Plate 02",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "chapter-03",
+      "sequence": "03",
+      "photoId": 3,
+      "heading": "Felt More Than Spoken",
+      "body": "Some moments are too beautiful to explain. They can only be felt—in a shared glance, a quiet laugh, and the peace of being understood.",
+      "image": "/memories/photos/3.jpeg",
+      "plateLabel": "Plate 03",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "chapter-04",
+      "sequence": "04",
+      "photoId": 4,
+      "heading": "Always You",
+      "body": "And if I could live this whole first year all over again, through every small and sweeping moment, I would still choose you.",
+      "image": "/memories/photos/4.jpeg",
+      "plateLabel": "Plate 04",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    }
+  ],
+  "galleryHeader": {
+    "heading": "A Thousand Memories, One Beautiful Story",
+    "subheading": "Framed moments from our first year, preserved intact without losing a single detail."
+  },
+  "photos": [
+    {
+      "id": 5,
+      "src": "/memories/photos/5.jpeg",
+      "plateLabel": "Plate 05",
+      "caption": "Captured in stillness, remembered with warmth.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 6,
+      "src": "/memories/photos/6.jpeg",
+      "plateLabel": "Plate 06",
+      "caption": "A day we wished could linger just a little longer.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 7,
+      "src": "/memories/photos/7.jpeg",
+      "plateLabel": "Plate 07",
+      "caption": "Soft light, familiar laughter, and you.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 8,
+      "src": "/memories/photos/8.jpeg",
+      "plateLabel": "Plate 08",
+      "caption": "Moments that needed no words at all.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 9,
+      "src": "/memories/photos/9.jpeg",
+      "plateLabel": "Plate 09",
+      "caption": "One frame closer to a lifetime of memories.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 10,
+      "src": "/memories/photos/10.jpeg",
+      "plateLabel": "Plate 10",
+      "caption": "The kind of happiness that feels effortlessly like home.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 11,
+      "src": "/memories/photos/11.jpeg",
+      "plateLabel": "Plate 11",
+      "caption": "Held tenderly in time, just as it felt.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 12,
+      "src": "/memories/photos/12.jpeg",
+      "plateLabel": "Plate 12",
+      "caption": "Little glances that say everything the heart feels.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 13,
+      "src": "/memories/photos/13.jpeg",
+      "plateLabel": "Plate 13",
+      "caption": "A quiet afternoon preserved in full.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 14,
+      "src": "/memories/photos/14.jpeg",
+      "plateLabel": "Plate 14",
+      "caption": "Together is still my favourite place to be.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 15,
+      "src": "/memories/photos/15.jpeg",
+      "plateLabel": "Plate 15",
+      "caption": "Every shared smile stays tucked inside this year.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 16,
+      "src": "/memories/photos/16.jpeg",
+      "plateLabel": "Plate 16",
+      "caption": "Unscripted, unhurried, and completely ours.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 17,
+      "src": "/memories/photos/17.jpeg",
+      "plateLabel": "Plate 17",
+      "caption": "Another chapter written simply by being together.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 18,
+      "src": "/memories/photos/18.jpeg",
+      "plateLabel": "Plate 18",
+      "caption": "Warmth that stays long after the moment passes.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 19,
+      "src": "/memories/photos/19.jpeg",
+      "plateLabel": "Plate 19",
+      "caption": "Simple days that became unforgettable because of you.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 20,
+      "src": "/memories/photos/20.jpeg",
+      "plateLabel": "Plate 20",
+      "caption": "Carrying this feeling into every year ahead.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 21,
+      "src": "/memories/photos/21.jpeg",
+      "plateLabel": "Plate 21",
+      "caption": "A small frame holding so much gratitude.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 22,
+      "src": "/memories/photos/22.jpeg",
+      "plateLabel": "Plate 22",
+      "caption": "Still looking at you the same way.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 23,
+      "src": "/memories/photos/23.jpeg",
+      "plateLabel": "Plate 23",
+      "caption": "Treasured details from our first chapter.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 24,
+      "src": "/memories/photos/24.jpeg",
+      "plateLabel": "Plate 24",
+      "caption": "All the warmth of our first three hundred and sixty-five days.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 25,
+      "src": "/memories/photos/25.jpeg",
+      "plateLabel": "Plate 25",
+      "caption": "Here is to every frame still waiting for us.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 27,
+      "src": "/memories/photos/27.jpeg",
+      "plateLabel": "Plate 27",
+      "caption": "Another quiet moment we will always carry with us.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 28,
+      "src": "/memories/photos/28.jpeg",
+      "plateLabel": "Plate 28",
+      "caption": "Still finding new favourites in every glance.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    },
+    {
+      "id": 29,
+      "src": "/memories/photos/29.jpeg",
+      "plateLabel": "Plate 29",
+      "caption": "Ending our first year just as warmly as it began.",
+      "objectPosition": "50% 50%",
+      "position": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      },
+      "visible": true
+    }
+  ],
+  "videoHeader": {
+    "heading": "Some Memories Come Alive",
+    "subheading": "Little moments that deserve to be remembered forever.",
+    "helperNote": "Tap any reel to listen"
+  },
+  "videos": [
+    {
+      "id": 1,
+      "src": "/memories/videos/1.mp4",
+      "reelLabel": "Reel 01",
+      "title": "In Motion — Reel I",
+      "caption": "A living fragment of laughter and closeness.",
+      "visible": true
+    },
+    {
+      "id": 2,
+      "src": "/memories/videos/2.mp4",
+      "reelLabel": "Reel 02",
+      "title": "In Motion — Reel II",
+      "caption": "Because some moments deserve to move and breathe.",
+      "visible": true
+    },
+    {
+      "id": 3,
+      "src": "/memories/videos/3.mp4",
+      "reelLabel": "Reel 03",
+      "title": "In Motion — Reel III",
+      "caption": "A fleeting second kept forever in motion.",
+      "visible": true
+    },
+    {
+      "id": 4,
+      "src": "/memories/videos/4.mp4",
+      "reelLabel": "Reel 04",
+      "title": "In Motion — Reel IV",
+      "caption": "Our first year, playing back in warmth.",
+      "visible": true
+    },
+    {
+      "id": 5,
+      "src": "/memories/videos/5.mp4",
+      "reelLabel": "Reel 05",
+      "title": "In Motion — Reel V",
+      "caption": "Little expressions worth replaying forever.",
+      "visible": true
+    },
+    {
+      "id": 6,
+      "src": "/memories/videos/6.mp4",
+      "reelLabel": "Reel 06",
+      "title": "In Motion — Reel VI",
+      "caption": "Quiet joy, preserved just as it happened.",
+      "visible": true
+    }
+  ],
+  "loveNotesHeader": {
+    "eyebrow": "Notes of Affection",
+    "heading": "It's the Little Things",
+    "subheading": "The small, everyday reasons I fall in love with you again."
+  },
+  "loveNotes": [
+    {
+      "id": "note-1",
+      "title": "Your Warmth",
+      "description": "Your smile makes everything better, even on the longest days."
+    },
+    {
+      "id": "note-2",
+      "title": "Shared Laughter",
+      "description": "The way we laugh at the smallest things until nothing else matters."
+    },
+    {
+      "id": "note-3",
+      "title": "Endless Conversations",
+      "description": "How hours slip away whenever we talk about everything and nothing."
+    },
+    {
+      "id": "note-4",
+      "title": "Every Little Adventure",
+      "description": "Turning spontaneous plans and quiet drives into favourite stories."
+    },
+    {
+      "id": "note-5",
+      "title": "Quiet Comfort",
+      "description": "The calm and safety of simply having you right beside me."
+    },
+    {
+      "id": "note-6",
+      "title": "Every Ordinary Day",
+      "description": "How life feels softer, brighter, and whole because it is with you."
+    }
+  ],
+  "letter": {
+    "heading": "A Little Something From My Heart",
+    "salutation": "My Dearest {groom},",
+    "paragraphs": [
+      "One year ago, we started a beautiful journey together.",
+      "Thank you for being my person, my happiness, my comfort, and the one I get to call mine.",
+      "Every moment with you is a memory I want to keep forever.",
+      "And if I had to choose all over again, I'd still choose you.",
+      "This is just the first chapter of our forever."
+    ],
+    "closing": "With all my love,",
+    "signature": "{bride} ❤️"
+  },
+  "finalMessage": {
+    "lead": "One year down...",
+    "animatedLine": "Forever to go. ❤️",
+    "anniversaryGreeting": "Happy {anniversaryOrdinalWord} Anniversary, {groom}.",
+    "signOff": "With love, {bride}.",
+    "closingNote": "To many more beautiful years together."
+  },
+  "editorAccess": {
+    "pinEnabled": false,
+    "pinCode": ""
+  }
+}

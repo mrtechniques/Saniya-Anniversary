@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  AlertCircle,
   BookOpen,
   CheckCircle2,
   ExternalLink,
@@ -7,7 +8,7 @@ import {
   Film,
   Heart,
   Image as ImageIcon,
-  Lock,
+  LogOut,
   Mail,
   Menu,
   Save,
@@ -15,7 +16,6 @@ import {
   Sparkles,
   Users,
   X,
-  AlertCircle,
 } from 'lucide-react';
 import { useWebsiteConfig } from '../../context/ConfigContext';
 import { GeneralSettings } from './GeneralSettings';
@@ -28,6 +28,7 @@ import { AnniversaryLetterEditor } from './AnniversaryLetterEditor';
 import { FinalMessageEditor } from './FinalMessageEditor';
 import { LivePreview } from './LivePreview';
 import { ConfigurationManager } from './ConfigurationManager';
+import { OwnerLogin } from './OwnerLogin';
 
 type EditorSectionId =
   | 'general'
@@ -49,7 +50,7 @@ const NAV_ITEMS: { id: EditorSectionId; label: string; icon: typeof Settings }[]
   { id: 'videos', label: 'Video Gallery', icon: Film },
   { id: 'letter', label: 'Anniversary Letter', icon: Mail },
   { id: 'final', label: 'Final Message', icon: Heart },
-  { id: 'preview', label: 'Preview & Save', icon: Eye },
+  { id: 'preview', label: 'Preview & Publish', icon: Eye },
 ];
 
 interface EditDashboardProps {
@@ -57,99 +58,77 @@ interface EditDashboardProps {
 }
 
 export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
-  const { savedConfig, draftConfig, isDirty, saveDraft } = useWebsiteConfig();
+  const { draftConfig, isDirty, saveLocalDraft } = useWebsiteConfig();
   const [activeSection, setActiveSection] = useState<EditorSectionId>('couple');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null,
   );
 
-  // Optional client-side PIN gate
-  const pinRequired =
-    savedConfig.editorAccess.pinEnabled && savedConfig.editorAccess.pinCode.trim().length > 0;
-  const [unlocked, setUnlocked] = useState(!pinRequired);
-  const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState('');
+  // Server-side owner session check
+  const [authStatus, setAuthStatus] = useState<'checking' | 'authenticated' | 'unauthenticated'>(
+    'checking',
+  );
+
+  useEffect(() => {
+    let active = true;
+    const checkSession = async () => {
+      try {
+        const res = await fetch('/api/admin/session', { cache: 'no-store' });
+        const data = (await res.json().catch(() => ({}))) as { authenticated?: boolean };
+        if (!active) return;
+        setAuthStatus(data.authenticated ? 'authenticated' : 'unauthenticated');
+      } catch {
+        if (active) setAuthStatus('unauthenticated');
+      }
+    };
+    void checkSession();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const notify = (type: 'success' | 'error', message: string) => {
     setToast({ type, message });
     window.setTimeout(() => {
       setToast((current) => (current?.message === message ? null : current));
-    }, 4500);
+    }, 5000);
   };
 
   const handleQuickSave = () => {
-    const ok = saveDraft();
+    const ok = saveLocalDraft();
     if (ok) {
-      notify('success', 'Changes saved to this browser.');
+      notify('success', 'Temporary draft saved in this browser. Go to Preview & Publish to go live.');
     } else {
-      notify('error', 'Failed to save changes to localStorage.');
+      notify('error', 'Failed to save local draft.');
     }
   };
 
-  const handleUnlock = (e: FormEvent) => {
-    e.preventDefault();
-    if (pinInput.trim() === savedConfig.editorAccess.pinCode.trim()) {
-      setUnlocked(true);
-      setPinError('');
-    } else {
-      setPinError('Incorrect PIN. Please try again.');
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST' });
+    } catch {
+      // Ignore network error on logout
     }
+    setAuthStatus('unauthenticated');
   };
 
-  if (pinRequired && !unlocked) {
+  if (authStatus === 'checking') {
     return (
-      <div className="min-h-screen surface-burgundy-linen flex items-center justify-center p-5">
-        <div className="w-full max-w-md rounded-[14px] bg-[#FFF8F2] border border-[#C6A36A]/45 p-6 sm:p-8 shadow-2xl text-[#310916]">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-10 w-10 rounded-full bg-[#6D1025]/10 text-[#6D1025] flex items-center justify-center">
-              <Lock className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="font-[family-name:var(--font-display)] text-2xl text-[#310916]">
-                Editor Access
-              </h1>
-              <p className="text-xs text-[#490D20]/70">
-                Enter your PIN to open the customization dashboard
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleUnlock} className="space-y-4">
-            <input
-              type="password"
-              inputMode="numeric"
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              placeholder="Enter PIN"
-              autoFocus
-              className="w-full rounded-[8px] border border-[#6D1025]/25 bg-white px-3.5 py-2.5 text-sm text-[#310916] focus:border-[#6D1025] focus:outline-none"
-            />
-            {pinError && <p className="text-xs text-[#B52B45]">{pinError}</p>}
-
-            <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={onNavigatePublic}
-                className="text-xs text-[#6D1025] hover:underline cursor-pointer"
-              >
-                ← Back to website
-              </button>
-              <button
-                type="submit"
-                className="rounded-[8px] bg-[#6D1025] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FFF8F2] hover:bg-[#490D20] cursor-pointer"
-              >
-                Unlock Editor
-              </button>
-            </div>
-          </form>
-
-          <p className="mt-5 pt-4 border-t border-[#6D1025]/10 text-[11px] text-[#490D20]/65 leading-relaxed">
-            Note: Client-side PIN protection is only to prevent accidental edits on this browser
-            and is not strong security.
-          </p>
-        </div>
+      <div className="min-h-screen surface-burgundy-linen flex items-center justify-center text-[#FFF8F2] p-6">
+        <p className="font-[family-name:var(--font-display)] text-xl tracking-wide text-[#F7DDE2]">
+          Verifying owner session...
+        </p>
       </div>
+    );
+  }
+
+  if (authStatus === 'unauthenticated') {
+    return (
+      <OwnerLogin
+        onLoginSuccess={() => setAuthStatus('authenticated')}
+        onNavigatePublic={onNavigatePublic}
+      />
     );
   }
 
@@ -161,7 +140,7 @@ export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
       <aside className="hidden lg:flex lg:w-68 lg:flex-col lg:fixed lg:inset-y-0 surface-burgundy-linen text-[#FFF8F2] border-r border-[#C6A36A]/25">
         <div className="p-6 border-b border-[#FFF8F2]/10">
           <p className="text-[10px] tracking-[0.26em] uppercase text-[#C6A36A] mb-1">
-            Website Studio
+            Live Website Studio
           </p>
           <h1 className="font-[family-name:var(--font-display)] text-2xl text-[#FFF8F2]">
             {draftConfig.couple.websiteTitle || 'A Year of Us'}
@@ -194,7 +173,7 @@ export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#FFF8F2]/10">
+        <div className="p-4 border-t border-[#FFF8F2]/10 space-y-2">
           <button
             type="button"
             onClick={onNavigatePublic}
@@ -202,6 +181,15 @@ export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
           >
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             View Public Site
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-[8px] px-3.5 py-2 text-xs uppercase tracking-[0.14em] text-[#F7DDE2]/75 hover:bg-[#FFF8F2]/10 hover:text-[#FFF8F2] transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            Sign Out
           </button>
         </div>
       </aside>
@@ -225,7 +213,9 @@ export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
                   {activeNav.label}
                 </h2>
                 <p className="text-[11px] text-[#490D20]/65">
-                  {isDirty ? 'Unsaved draft changes' : 'All changes saved locally'}
+                  {isDirty
+                    ? 'Unpublished draft changes'
+                    : `Live Revision #${draftConfig.revision}`}
                 </p>
               </div>
             </div>
@@ -233,27 +223,27 @@ export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setActiveSection('preview')}
+                onClick={handleQuickSave}
                 className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#6D1025]/25 bg-white px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#6D1025] hover:bg-[#FCECEF] cursor-pointer min-h-[38px]"
               >
-                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Preview Website</span>
-                <span className="sm:hidden">Preview</span>
+                <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Save Draft</span>
+                <span className="sm:hidden">Draft</span>
               </button>
 
               <button
                 type="button"
-                onClick={handleQuickSave}
+                onClick={() => setActiveSection('preview')}
                 className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#6D1025] px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#FFF8F2] hover:bg-[#490D20] cursor-pointer min-h-[38px]"
               >
-                <Save className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Save Changes</span>
+                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Preview &amp; Publish</span>
               </button>
             </div>
           </div>
         </header>
 
-        {/* Mobile horizontal pill bar for quick switching */}
+        {/* Mobile horizontal pill bar */}
         <div className="lg:hidden bg-[#FFF8F2] border-b border-[#6D1025]/10 px-4 py-2 overflow-x-auto flex items-center gap-1.5">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -335,7 +325,7 @@ export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
             <div className="p-5 border-b border-[#FFF8F2]/10 flex items-center justify-between">
               <div>
                 <p className="text-[10px] tracking-[0.24em] uppercase text-[#C6A36A]">
-                  Website Studio
+                  Live Website Studio
                 </p>
                 <p className="font-[family-name:var(--font-display)] text-xl">
                   {draftConfig.couple.websiteTitle || 'A Year of Us'}
@@ -376,7 +366,7 @@ export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
               })}
             </nav>
 
-            <div className="p-4 border-t border-[#FFF8F2]/10">
+            <div className="p-4 border-t border-[#FFF8F2]/10 space-y-2">
               <button
                 type="button"
                 onClick={() => {
@@ -387,6 +377,17 @@ export function EditDashboard({ onNavigatePublic }: EditDashboardProps) {
               >
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 View Public Site
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  void handleLogout();
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-[8px] px-3.5 py-2 text-xs uppercase tracking-[0.14em] text-[#F7DDE2]/75 hover:bg-white/10"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                Sign Out
               </button>
             </div>
           </div>

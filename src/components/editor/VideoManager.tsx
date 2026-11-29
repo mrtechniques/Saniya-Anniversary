@@ -23,6 +23,7 @@ import {
   validateMediaFile,
   VIDEO_ACCEPT_ATTRIBUTE,
 } from '../../utils/mediaSupport';
+import { uploadMediaToVercelBlob } from '../../utils/blobUpload';
 import {
   buttonPrimaryClass,
   buttonSecondaryClass,
@@ -104,7 +105,7 @@ export function VideoManager() {
       existingNames.add(file.name.toLowerCase());
 
       const processed = await processVideoFile(file, (percent, stage) => {
-        updateQueueItem(queueId, { progress: percent, stage });
+        updateQueueItem(queueId, { progress: Math.round(percent * 0.35), stage });
       });
 
       const assignedId = nextIdCounter++;
@@ -127,15 +128,37 @@ export function VideoManager() {
         videos: [...prev.videos, newVideo],
       }));
 
-      const hasWarning = Boolean(
-        processed.compatibilityNote || validation.warning || !processed.previewSupported,
-      );
       updateQueueItem(queueId, {
-        progress: 100,
-        stage: processed.previewSupported ? 'Ready' : 'Compatibility Warning',
-        status: hasWarning ? 'warning' : 'ready',
-        message: processed.compatibilityNote ?? validation.warning,
+        progress: 40,
+        stage: 'Uploading to Vercel Blob...',
       });
+
+      const uploaded = await uploadMediaToVercelBlob(file, 'video', (pct) => {
+        updateQueueItem(queueId, {
+          progress: 40 + Math.round(pct * 0.6),
+          stage: `Uploading (${pct}%)...`,
+        });
+      });
+
+      if (uploaded.ok && uploaded.url) {
+        updateVideo(assignedId, { src: uploaded.url });
+        const hasWarning = Boolean(
+          processed.compatibilityNote || validation.warning || !processed.previewSupported,
+        );
+        updateQueueItem(queueId, {
+          progress: 100,
+          stage: processed.previewSupported ? 'Uploaded' : 'Uploaded (Compatibility Warning)',
+          status: hasWarning ? 'warning' : 'ready',
+          message: processed.compatibilityNote ?? validation.warning,
+        });
+      } else {
+        updateQueueItem(queueId, {
+          progress: 100,
+          stage: 'Upload Failed',
+          status: 'error',
+          message: `${uploaded.error ?? 'Blob upload failed.'} (Temporary local preview only.)`,
+        });
+      }
     }
   };
 
@@ -212,7 +235,7 @@ export function VideoManager() {
     }
 
     const processed = await processVideoFile(file, (percent, stage) => {
-      updateQueueItem(queueId, { progress: percent, stage });
+      updateQueueItem(queueId, { progress: Math.round(percent * 0.35), stage });
     });
 
     updateVideo(id, {
@@ -224,12 +247,29 @@ export function VideoManager() {
       previewSupported: processed.previewSupported,
     });
 
-    updateQueueItem(queueId, {
-      progress: 100,
-      stage: processed.previewSupported ? 'Replaced' : 'Compatibility Warning',
-      status: processed.compatibilityNote ? 'warning' : 'ready',
-      message: processed.compatibilityNote,
+    const uploaded = await uploadMediaToVercelBlob(file, 'video', (pct) => {
+      updateQueueItem(queueId, {
+        progress: 40 + Math.round(pct * 0.6),
+        stage: `Uploading (${pct}%)...`,
+      });
     });
+
+    if (uploaded.ok && uploaded.url) {
+      updateVideo(id, { src: uploaded.url });
+      updateQueueItem(queueId, {
+        progress: 100,
+        stage: processed.previewSupported ? 'Replaced & Uploaded' : 'Replaced (Compatibility Warning)',
+        status: processed.compatibilityNote ? 'warning' : 'ready',
+        message: processed.compatibilityNote,
+      });
+    } else {
+      updateQueueItem(queueId, {
+        progress: 100,
+        stage: 'Upload Failed',
+        status: 'error',
+        message: `${uploaded.error ?? 'Blob upload failed.'} (Temporary local preview only.)`,
+      });
+    }
   };
 
   const handleCopyCommand = async (id: number, filename: string) => {

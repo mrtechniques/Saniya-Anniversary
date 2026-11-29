@@ -6,11 +6,20 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!memories/|assets/|favicon\\.ico).*)",
+      "source": "/((?!api/|data/|memories/|assets/|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/data/anniversary.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, max-age=0"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [

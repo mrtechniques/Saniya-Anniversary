@@ -28,6 +28,7 @@ import {
   processPhotoFile,
   validateMediaFile,
 } from '../../utils/mediaSupport';
+import { uploadMediaToVercelBlob } from '../../utils/blobUpload';
 import {
   buttonPrimaryClass,
   buttonSecondaryClass,
@@ -122,7 +123,7 @@ export function PhotoManager() {
       existingNames.add(file.name.toLowerCase());
 
       const processed = await processPhotoFile(file, (percent, stage) => {
-        updateQueueItem(queueId, { progress: percent, stage });
+        updateQueueItem(queueId, { progress: Math.round(percent * 0.4), stage });
       });
 
       const assignedId = nextIdCounter++;
@@ -147,13 +148,37 @@ export function PhotoManager() {
       }));
       setSelectedId(assignedId);
 
-      const hasWarning = Boolean(processed.compatibilityNote || validation.warning || !processed.previewSupported);
       updateQueueItem(queueId, {
-        progress: 100,
-        stage: processed.previewSupported ? 'Added' : 'Added (Preview Unsupported)',
-        status: hasWarning ? 'warning' : 'ready',
-        message: processed.compatibilityNote ?? validation.warning,
+        progress: 45,
+        stage: 'Uploading to Vercel Blob...',
       });
+
+      const uploaded = await uploadMediaToVercelBlob(file, 'photo', (pct) => {
+        updateQueueItem(queueId, {
+          progress: 45 + Math.round(pct * 0.55),
+          stage: `Uploading (${pct}%)...`,
+        });
+      });
+
+      if (uploaded.ok && uploaded.url) {
+        updatePhoto(assignedId, { src: uploaded.url });
+        const hasWarning = Boolean(
+          processed.compatibilityNote || validation.warning || !processed.previewSupported,
+        );
+        updateQueueItem(queueId, {
+          progress: 100,
+          stage: processed.previewSupported ? 'Uploaded' : 'Uploaded (Preview Unsupported)',
+          status: hasWarning ? 'warning' : 'ready',
+          message: processed.compatibilityNote ?? validation.warning,
+        });
+      } else {
+        updateQueueItem(queueId, {
+          progress: 100,
+          stage: 'Upload Failed',
+          status: 'error',
+          message: `${uploaded.error ?? 'Blob upload failed.'} (Kept temporary local preview only — cannot publish until uploaded.)`,
+        });
+      }
     }
   };
 
@@ -236,7 +261,7 @@ export function PhotoManager() {
     }
 
     const processed = await processPhotoFile(file, (percent, stage) => {
-      updateQueueItem(queueId, { progress: percent, stage });
+      updateQueueItem(queueId, { progress: Math.round(percent * 0.4), stage });
     });
 
     updatePhoto(id, {
@@ -248,12 +273,29 @@ export function PhotoManager() {
       previewSupported: processed.previewSupported,
     });
 
-    updateQueueItem(queueId, {
-      progress: 100,
-      stage: processed.previewSupported ? 'Replaced' : 'Replaced (Preview Unsupported)',
-      status: processed.compatibilityNote ? 'warning' : 'ready',
-      message: processed.compatibilityNote,
+    const uploaded = await uploadMediaToVercelBlob(file, 'photo', (pct) => {
+      updateQueueItem(queueId, {
+        progress: 45 + Math.round(pct * 0.55),
+        stage: `Uploading (${pct}%)...`,
+      });
     });
+
+    if (uploaded.ok && uploaded.url) {
+      updatePhoto(id, { src: uploaded.url });
+      updateQueueItem(queueId, {
+        progress: 100,
+        stage: processed.previewSupported ? 'Replaced & Uploaded' : 'Replaced (Preview Unsupported)',
+        status: processed.compatibilityNote ? 'warning' : 'ready',
+        message: processed.compatibilityNote,
+      });
+    } else {
+      updateQueueItem(queueId, {
+        progress: 100,
+        stage: 'Upload Failed',
+        status: 'error',
+        message: `${uploaded.error ?? 'Blob upload failed.'} (Temporary local preview only.)`,
+      });
+    }
   };
 
   return (

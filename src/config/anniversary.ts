@@ -120,7 +120,10 @@ export interface EditorAccessConfig {
 }
 
 export interface WebsiteConfig {
+  schemaVersion: 1;
   version: 1;
+  revision: number;
+  updatedAt: string;
   couple: CoupleConfig;
   loading: {
     headline: string;
@@ -397,7 +400,10 @@ export const FINAL_MESSAGE_CONTENT = {
 };
 
 export const DEFAULT_WEBSITE_CONFIG: WebsiteConfig = {
+  schemaVersion: 1,
   version: 1,
+  revision: 1,
+  updatedAt: '2025-11-23T00:00:00.000Z',
   couple: {
     groomName: 'Arshad',
     brideName: 'Saniya',
@@ -536,6 +542,16 @@ export function isValidMediaPath(src: string): boolean {
   );
 }
 
+export function isPublishableMediaPath(src: string): boolean {
+  const trimmed = src.trim();
+  if (!trimmed) return false;
+  return (
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://')
+  );
+}
+
 export function getValidVisiblePhotos(config: WebsiteConfig): PhotoMemory[] {
   return config.photos.filter((p) => p.visible && isValidMediaPath(p.src));
 }
@@ -557,30 +573,37 @@ export function validatePublishConfig(config: WebsiteConfig): PublishValidationR
   if (!parseISODate(config.couple.weddingDate)) {
     errors.push('A valid wedding date (YYYY-MM-DD) is required.');
   }
-  if (!isValidMediaPath(config.hero.image)) {
-    errors.push('Hero background photograph path is required.');
+  if (!isPublishableMediaPath(config.hero.image)) {
+    errors.push('Hero background photograph must be a valid path or uploaded Blob URL (not a temporary local blob: preview).');
   }
   if (!config.hero.subtitle.trim() && !config.hero.coupleDisplay.trim()) {
     errors.push('Hero heading or couple display text is required.');
   }
 
-  const validPhotos = getValidVisiblePhotos(config);
+  const validPhotos = getValidVisiblePhotos(config).filter((p) => isPublishableMediaPath(p.src));
   if (validPhotos.length < MINIMUM_PUBLISH_PHOTOS) {
     errors.push(
-      `You need at least ${MINIMUM_PUBLISH_PHOTOS} photographs before publishing your anniversary website. (Currently ${validPhotos.length} / ${MINIMUM_PUBLISH_PHOTOS})`,
+      `You need at least ${MINIMUM_PUBLISH_PHOTOS} uploaded/valid photographs before publishing your anniversary website. (Currently ${validPhotos.length} / ${MINIMUM_PUBLISH_PHOTOS})`,
+    );
+  }
+
+  const unuploadedPhoto = config.photos.find((p) => p.visible && p.src.trim().startsWith('blob:'));
+  if (unuploadedPhoto) {
+    errors.push(
+      `Photo "${unuploadedPhoto.plateLabel}" is only a temporary local preview. Upload it to Vercel Blob before publishing.`,
     );
   }
 
   const invalidStory = config.stories.find(
-    (s) => s.visible && (!s.heading.trim() || !isValidMediaPath(s.image)),
+    (s) => s.visible && (!s.heading.trim() || !isPublishableMediaPath(s.image)),
   );
   if (invalidStory) {
-    errors.push(`Visible story "${invalidStory.heading || invalidStory.sequence}" needs a title and valid image path.`);
+    errors.push(`Visible story "${invalidStory.heading || invalidStory.sequence}" needs a title and valid uploaded/static image URL.`);
   }
 
-  const invalidVideo = config.videos.find((v) => v.visible && !isValidMediaPath(v.src));
+  const invalidVideo = config.videos.find((v) => v.visible && !isPublishableMediaPath(v.src));
   if (invalidVideo) {
-    errors.push(`Visible video "${invalidVideo.title || invalidVideo.reelLabel}" has an invalid media path.`);
+    errors.push(`Visible video "${invalidVideo.title || invalidVideo.reelLabel}" needs a valid uploaded/static video URL.`);
   }
 
   if (!config.letter.salutation.trim() || config.letter.paragraphs.every((p) => !p.trim())) {
@@ -605,10 +628,11 @@ export function validateImportedConfig(raw: unknown): ImportValidationResult {
   }
 
   const data = raw as Partial<WebsiteConfig>;
-  if (data.version !== 1) {
+  const ver = data.schemaVersion ?? data.version;
+  if (ver !== 1) {
     return {
       valid: false,
-      error: `Unsupported configuration version (${String(data.version ?? 'missing')}). Expected version 1.`,
+      error: `Unsupported configuration version (${String(ver ?? 'missing')}). Expected version 1.`,
     };
   }
 
@@ -619,7 +643,10 @@ export function validateImportedConfig(raw: unknown): ImportValidationResult {
   const def = cloneConfig(DEFAULT_WEBSITE_CONFIG);
 
   const merged: WebsiteConfig = {
+    schemaVersion: 1,
     version: 1,
+    revision: typeof data.revision === 'number' && data.revision >= 1 ? data.revision : 1,
+    updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : def.updatedAt,
     couple: {
       ...def.couple,
       ...data.couple,

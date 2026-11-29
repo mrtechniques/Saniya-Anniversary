@@ -9,7 +9,7 @@ function isEditPathname(pathname: string): boolean {
 }
 
 function AppRoutes() {
-  const { savedConfig } = useWebsiteConfig();
+  const { publishedConfig } = useWebsiteConfig();
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ function AppRoutes() {
     return <EditDashboard onNavigatePublic={() => navigate('/')} />;
   }
 
-  return <PublicWebsite config={savedConfig} />;
+  return <PublicWebsite config={publishedConfig} />;
 }
 
 export default function App() {
